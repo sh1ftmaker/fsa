@@ -102,7 +102,9 @@ def boot_image(port=0, tick=0x12345678):
     p = os.path.join(GB, f"boot_p{port}_{os.getpid()}.bin"); open(p, "wb").write(img); return p
 
 def start(build, port=0):
-    g = Gba(boot_image(port))
+    bp = boot_image(port)
+    g = Gba(bp)
+    os.remove(bp)
     if build != "orig":
         out = os.environ.get("GBA_C_OUT") or os.path.join(GB, "c")
         main = open(os.path.join(out, "client_main_patched.bin"), "rb").read()
@@ -232,7 +234,11 @@ def main():
         print("handshake:", r["handshake"] or "ok")
         for i, k in enumerate(r["keys"]): print(i, None if k is None else f"{k:08X}")
         return
+    own = "GBA_C_OUT" not in os.environ
     os.environ.setdefault("GBA_C_OUT", os.path.join(GB, f"c-{os.getpid()}"))
+    if own:
+        import atexit, shutil
+        atexit.register(shutil.rmtree, os.environ["GBA_C_OUT"], True)
     cmd = [sys.executable, os.path.join(HERE, "build.py")] + (["--only", args.only] if args.only else [])
     subprocess.run(cmd, check=True)
     a = run("orig", args.scenario, args.frames)
