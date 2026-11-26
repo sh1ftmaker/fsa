@@ -100,3 +100,17 @@ void shim_deinit(void) {
     core = NULL;
     free(video); video = NULL;
 }
+
+// run `cycles` one instruction at a time, marking each executed halfword of
+// [base, base + n*2) in `map` (coverage for harness.py --cover)
+void shim_run_cover(int cycles, uint32_t base, uint8_t* map, int n) {
+    struct ARMCore* cpu = core->cpu;
+    uint64_t end = mTimingGlobalTime(core->timing) + cycles;
+    while (mTimingGlobalTime(core->timing) < end) {
+        int thumb = cpu->cpsr.t;
+        uint32_t pc = cpu->gprs[ARM_PC] - (thumb ? 4 : 8);
+        uint32_t i = (pc - base) >> 1;
+        if (i < (uint32_t)n) map[i] = 1;
+        core->step(core);
+    }
+}

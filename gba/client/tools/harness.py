@@ -15,6 +15,8 @@ bytes b0..b3 of each 4-byte transfer, little-endian (record bytes in memory orde
 usage:
   harness.py run SCENARIO [--build orig|c] [--frames N] [--out DIR]
   harness.py compare SCENARIO [--frames N] [--only NAMES]   (builds tools/build.py first)
+  harness.py cover SCENARIO [--frames N] [--only NAMES]     which original code the scenario runs
+     (halfwords, so pools count as not executed: 60-90 % is a fully covered function)
   scenarios: see scenarios.py (python3 scenarios.py --list)
 """
 import argparse, ctypes, hashlib, os, struct, subprocess, sys
@@ -45,8 +47,14 @@ class Gba:
         r = self.L.shim_init(path.encode())
         if r: raise SystemExit(f"shim_init {path}: {r}")
     def close(self): self.L.shim_deinit()
+    cover = None                       # bytearray of executed halfwords of client_main
     def run(self, n):
-        if n > 0: self.L.shim_run(int(n))
+        if n <= 0: return
+        if self.cover is not None:
+            m = (ctypes.c_uint8 * len(self.cover)).from_buffer(self.cover)
+            self.L.shim_run_cover(int(n), MAIN_BASE, m, len(self.cover))
+        else:
+            self.L.shim_run(int(n))
     def cycles(self): return self.L.shim_cycles()
     def pc(self): return self.L.shim_reg(15)
     def read(self, a, n):
@@ -160,9 +168,10 @@ def snapshot(g):
     s["IO"] = io
     return s
 
-def run(build, scen, frames, port=0):
+def run(build, scen, frames, port=0, cover=False):
     import scenarios
     g = start(build, port)
+    if cover: g.cover = bytearray((MAIN_END - MAIN_BASE) // 2)
     log = []
     gc = GameCube(g, log)
     # line up with a frame boundary of the GBA's own video timing
@@ -186,6 +195,7 @@ def run(build, scen, frames, port=0):
             else:
                 res["keys"].append(None)
         g.run(t0 + FRAME - g.cycles())
+    res["cover"] = g.cover
     g.close()
     return res
 
@@ -199,13 +209,23 @@ def first_diff(a, b):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["run", "compare"])
+    ap.add_argument("mode", choices=["run", "compare", "cover"])
     ap.add_argument("scenario")
     ap.add_argument("--frames", type=int, default=120)
     ap.add_argument("--build", default="orig")
     ap.add_argument("--only")
     args = ap.parse_args()
     sys.path.insert(0, HERE)
+    if args.mode == "cover":
+        r = run("orig", args.scenario, args.frames, cover=True)
+        cov = r["cover"]
+        for line in open(os.path.join(os.path.dirname(HERE), "symbols.txt")):
+            if line.startswith("#"): continue
+            p = line.split(); a, n = int(p[0], 16), int(p[1], 16)
+            hit = sum(cov[(a - MAIN_BASE) // 2 + k] for k in range(n // 2))
+            if args.only is None or p[3] in args.only.split(","):
+                print(f"{p[0]} {p[3]:24s} {hit * 200 // max(n, 2):3d} % of halfwords executed")
+        return
     if args.mode == "run":
         r = run(args.build, args.scenario, args.frames)
         print("handshake:", r["handshake"] or "ok")

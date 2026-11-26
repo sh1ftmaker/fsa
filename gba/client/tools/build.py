@@ -106,7 +106,7 @@ ASSERT(SIZEOF(.data) == 0 && SIZEOF(.bss) == 0, "the C must not have .data/.bss:
 """)
     elf = os.path.join(OUT, "code.elf")
     libgcc = run([BIN + "gcc", "-mthumb", "-mcpu=arm7tdmi", "-print-libgcc-file-name"]).strip()
-    run([BIN + "ld", "-T", ld, "-o", elf, "-Map", os.path.join(OUT, "code.map"), "--gc-sections"] + linkobjs + [so, libgcc] +
+    run([BIN + "ld", "-L", ROOT, "-T", ld, "-o", elf, "-Map", os.path.join(OUT, "code.map"), "--gc-sections"] + linkobjs + [so, libgcc] +
         [f"-u{n}" for n in sorted(swap)])
     run([BIN + "objcopy", "-O", "binary", "-j", ".text", elf, os.path.join(OUT, "code.bin")])
     new = {}
