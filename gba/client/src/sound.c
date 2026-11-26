@@ -40,13 +40,10 @@ OFFS(SndPlayer, hookFlag, 0x44);
 
 /* the aux field holds either a pointer or (low byte only) a duty/noise value */
 #define AUX_BYTE(c) (*(const u8 *)&(c)->aux)
-/* the program's own libgcc division routines (the build must not pull in libgcc's: it would
- * clash with the originals at 0x0202F0D4 / 0x0202F23C) */
-extern s32 fn_0202F0D4(s32 n, s32 d);
-/* libgcc's __divsi3 at 0x0202F0D4 is not in symbols.txt; give it a Thumb symbol of its own */
-__asm__(".global fn_0202F0D4\n\t.thumb_set fn_0202F0D4, 0x0202F0D4");
-#define sdiv(n, d) fn_0202F0D4((s32)(n), (s32)(d))
-extern u32 __udivsi3(u32 n, u32 d);
+/* Division as the original's libgcc (GCC 2.9 lib1funcs) does it: a zero divisor gives 0
+ * (__div0 returns), which the envelope step relies on when a segment's time is 0. */
+static inline s32 sdiv(s32 n, s32 d) { return d == 0 ? 0 : n / d; }
+static inline u32 udiv(u32 n, u32 d) { return d == 0 ? 0 : n / d; }
 
 #define RD16(p) (*(const u16 *)(p))
 #define RD32(p) (*(const u32 *)(p))
@@ -510,13 +507,13 @@ u32 fn_0202D598(SndChan *c)
             if (c->type == 0) {
                 reg = (reg * (f >> 7)) >> 15;
             } else {
-                reg = __udivsi3((0x800 - reg) << 22, f);
+                reg = udiv((0x800 - reg) << 22, f);
                 reg = 0x800 - reg;
             }
         } else {
             f = -bend * gBendTbl_020302B8[t->bendRange + 0x30] + 0x400000;
             if (c->type == 0) {
-                reg = __udivsi3(reg << 15, f >> 7);
+                reg = udiv(reg << 15, f >> 7);
             } else {
                 reg = ((0x800 - reg) * (f >> 7)) >> 15;
                 if (reg <= 0x7FF)
@@ -538,13 +535,13 @@ u32 fn_0202D598(SndChan *c)
                     reg += (v * reg * depth) >> 19;
                 } else {
                     u32 d = ((-v * depth) >> 3) + 0x10000;
-                    reg = __udivsi3(reg << 12, d) << 4;
+                    reg = udiv(reg << 12, d) << 4;
                 }
             } else {
                 u32 r;
 
                 if (v >= 0) {
-                    r = __udivsi3((0x800 - reg) << 19, v * depth + 0x80000);
+                    r = udiv((0x800 - reg) << 19, v * depth + 0x80000);
                 } else {
                     r = ((0x800 - reg) * (-v * depth + 0x80000)) >> 19;
                 }
@@ -1100,7 +1097,7 @@ void fn_0202D9C0(SndTrack *t, u8 key, u8 vel, u32 len)
         tempo = p->tempo;
     else
         tempo = p->tempoAdj + p->tempo;
-    len = __udivsi3(len, tempo);
+    len = udiv(len, tempo);
     if (t->mono && t->chans != 0) {
         c = t->chans;
     } else {

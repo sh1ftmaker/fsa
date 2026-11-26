@@ -55,7 +55,7 @@ def main():
         if CALL_VIA <= f < CALL_VIA + 0x3C: seen.add(f)
     out = []
     for a, size, mode in rows:
-        if a <= CALL_VIA < a + max(size, 4) or (CALL_VIA < a < CALL_VIA + 0x40):
+        if a <= CALL_VIA < a + max(size, 4) or (CALL_VIA < a < CALL_VIA + 0x3C):
             if a != CALL_VIA: continue
             for k, r in enumerate(REGS + ["pc"]):
                 e = CALL_VIA + 4 * k

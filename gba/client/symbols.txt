@@ -185,6 +185,7 @@
 0202F0C8 0x0004 thumb _call_via_ip dead
 0202F0CC 0x0004 thumb _call_via_sp dead
 0202F0D0 0x0004 thumb _call_via_lr dead
+0202F0D4 0x0092 thumb __divsi3
 0202F168 0x0002 thumb __div0
 0202F16C 0x00ce thumb __modsi3
 0202F23C 0x0078 thumb __udivsi3
