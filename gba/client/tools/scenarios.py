@@ -412,3 +412,95 @@ def get(name): return SCENARIOS[name]
 
 if __name__ == "__main__":
     for k, v in SCENARIOS.items(): print(f"{k:12s} {FRAMES[k]:5d}  {v.__doc__.strip().splitlines()[0]}")
+
+# ---- poke scenarios (gfx2 agent): besides the records they write RAM in both builds, the
+# 64 gimmick slots, the HUD numbers, the choice cursor, to reach code no record stream
+# reaches yet (a room with gimmicks would). Weaker evidence than a pure record stream.
+import random as _random
+import struct
+GIMMICK_KINDS = [0x01, 0x02, 0x10, 0x12, 0x14, 0x16, 0x17, 0x20, 0x26, 0x27, 0x30, 0x36, 0x37, 0x38,
+    0x3A, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4E, 0x4F, 0x50, 0x52,
+    0x5F, 0x68, 0x6A, 0x6B, 0x70, 0x71, 0x72, 0x74, 0x75, 0x76, 0x80, 0x81, 0x99, 0x9A, 0xAA, 0xAC,
+    0xAE, 0xB8, 0xBF, 0xDC, 0xDD, 0xEA, 0xEB, 0xEC, 0xF9, 0xFA, 0x146, 0x19C, 0x19D, 0x2E0, 0x2E2,
+    0x2E3, 0x2F0, 0x300, 0x302, 0x303, 0x304, 0x306, 0x307, 0x308, 0x309, 0x30A, 0x30C, 0x30D, 0x30E,
+    0x30F, 0x310, 0x314, 0x318, 0x319, 0x31A, 0x31E, 0x31F, 0x322, 0x325, 0x326, 0x330, 0x348, 0x34A,
+    0x34B, 0x358, 0x382, 0x385, 0x386, 0x390, 0x3A8, 0x3AA, 0x3AB, 0x3B8, 0x3EC, 0x05, 0x15, 0x77, 0x200]
+def _gim_poke(rng):
+    pos, kinds = [], []
+    for i in range(64):
+        if rng.random() < 0.1: pos.append(0xFFFF); kinds.append(rng.choice(GIMMICK_KINDS)); continue
+        col, row = rng.randrange(3, 30) * 2, rng.randrange(3, 30) * 2
+        blk = (col >= 32) | (row >= 32) << 1
+        pos.append(blk * 0x400 + (row % 32) * 32 + col % 32)
+        kinds.append(rng.choice(GIMMICK_KINDS))
+    return [(0x03002EA0, struct.pack("<64H", *pos)), (0x03001430, struct.pack("<64H", *kinds)),
+            (0x03003898, struct.pack("<I", rng.getrandbits(32))), (0x03001424, struct.pack("<I", rng.getrandbits(32)))]
+
+@scripted
+def gimmick(st):
+    """stage, then views with the 64 gimmick slots and their flag words poked (random) every 10 frames"""
+    gc = Gc(sel=1)
+    yield from boot_set(gc)
+    yield from stage_set(gc)
+    rng = _random.Random(1234)
+    for k in range(40):
+        st["poke"] = _gim_poke(rng)
+        yield from views(gc, 10)
+SCENARIOS["gimmick"] = gimmick; FRAMES["gimmick"] = 1560
+
+def _chars(rng, n, bad=0.05):
+    return [rng.choice([0x3E00, 0x3FE0, 0x7FFF]) if rng.random() < bad else rng.randrange(0, 0x1F0) * 0x20 for _ in range(n)]
+
+@scripted
+def msgx(st):
+    """boot set, then messages with control codes (newlines, colours, waits, sounds, choices,
+    line counts), keys A now and then, the choice cursor (state +0x38) poked"""
+    gc = Gc(sel=1)
+    yield from boot_set(gc)
+    rng = _random.Random(99)
+    C = lambda n: _chars(rng, n)
+    msgs = [
+        [0xFFFF] + C(10) + [0xFFF0] + C(5) + [0xFFF0, 0xFFF0] + C(8) + [0xFFFE],
+        [0xFFFF, 0xFFFC, 0xFFC2] + [0xFFF2] + C(2) + C(3) + [0xFB01] + C(4) + [0xFB00] + [0xFFF3] + C(2) +
+            [0xFFF4] + C(2) + [0xFFF5] + C(2) + [0xFFF1] + C(2) + [0xFFD4] + C(3) + [0xFD00, 0xFD03, 0xFD0B, 0xFD07] +
+            [0xFE03, 0xFE21, 0xFE45, 0xFE62, 0xFE8A, 0xFEA3, 0xFFB1] + C(20) + [0xFB02] + C(3) + [0xFB03] + C(3) + [0xFB04] + C(3),
+        [0xFFFF, 0xFFC1] + C(12) + [0xFE01, 0xFE20, 0xFE41, 0xFE60, 0xFFB0, 0xFFD3] + C(30) + [0xFFF0] + C(4) + [0xFFFE],
+        [0xFFFF] + [0xFFF6] + C(2) + [0xFFF7] + C(2) + [0xFFF8] + C(2) + [0xFFD6, 0xFFD1] + C(40) + [0xFFF0] + C(60),
+        [0xFFFF, 0xFFC2, 0xFE02, 0xFE20, 0xFE40, 0xFE61, 0xFFB2] + C(16) + [0xFFC0] + C(5),
+        [0xFFFF, 0xFFC3, 0xFE05, 0xFE21, 0xFE45, 0xFE62, 0xFE85, 0xFEA3, 0xFFB3] + C(50) + [0xFFFE],
+        [0xFFFF] + C(126),
+    ]
+    f = [0]
+    def keys():
+        f[0] += 1
+        st["poke"] = [(0x030014F0 + 0x38, bytes([(f[0] // 7) % 5]))]
+        return A if (f[0] // 9) % 4 == 0 else 0
+    for _ in range(10): yield gc.idle(9), 0
+    for m in msgs:
+        yield from send_message(gc, m, keys)
+        for _ in range(25): yield gc.idle(9, msgflag=1), keys()
+        for _ in range(10): yield gc.idle(9), keys()
+SCENARIOS["msgx"] = msgx; FRAMES["msgx"] = 1700
+
+@scripted
+def hud(st):
+    """stage, then views with the HUD / number fields of the state block poked every frame"""
+    gc = Gc(sel=1)
+    yield from boot_set(gc)
+    yield from stage_set(gc)
+    rng = _random.Random(7)
+    vg = views(gc, 300)
+    key = None
+    for k in range(300):
+        n = rng.choice([0, 0, 1, 5, 9, 10, 37, 99, rng.randrange(100)])
+        cnt = rng.choice([-1, -5, -123, -9999, -12000, 0, 7, 42, 123, 4567, 9999, 10000, 32767, rng.randrange(-32768, 32767)])
+        st["poke"] = [
+            (0x030014F0 + 0x22, struct.pack("<hH", cnt, n)),
+        ]
+        if k % 20 == 0:
+            st["poke"].append((0x030014F0 + 0x26, struct.pack("<H", 0x1E)))
+        if (k // 25) % 2:
+            st["poke"].append((0x030014F0 + 0x48, bytes([0x07])))
+        rec = vg.send(key) if k else next(vg)
+        key = yield rec
+SCENARIOS["hud"] = hud; FRAMES["hud"] = 1470

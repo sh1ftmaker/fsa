@@ -274,6 +274,10 @@ def run(build, scen, frames, port=0, cover=False, schedule=None):
                 res["busy"].add(f); res["keys"].append(None)
             else:
                 words, keys = script(f - HS_FRAME - 1 - len(res["busy"]), state, last_key)
+                # "poke" scenarios (gimmick, msgx, hud) also write RAM the GameCube cannot
+                # reach, identically in both builds, to drive code no record stream does yet
+                for a_, d_ in state.pop("poke", None) or []:
+                    g.write(a_, bytes(d_))
                 g.keys(keys)
                 if words is not None:
                     res["keys"].append(frame_exchange(gc, words)); last_key = res["keys"][-1]
