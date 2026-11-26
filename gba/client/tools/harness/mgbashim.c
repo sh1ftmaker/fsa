@@ -10,6 +10,8 @@
 #include <mgba/internal/gba/sio.h>
 #include <mgba/internal/arm/arm.h>
 #include <mgba-util/vfs.h>
+#include <mgba-util/memory.h>
+#include <mgba-util/math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -87,6 +89,25 @@ void shim_read(uint32_t addr, uint8_t* out, int n) {
 void shim_write(uint32_t addr, const uint8_t* in, int n) {
     for (int i = 0; i < n; i++) core->rawWrite8(core, addr + i, -1, in[i]);
 }
+// Give the cartridge space a ROM of `size` bytes (the C build's code lives there; EWRAM
+// has no room the program never touches). Everything but [off, off + n) reads as mGBA's
+// open bus without a cartridge (halfword at a = (a >> 1) & 0xFFFF), so the program's
+// reads of the cartridge header see what they see without one.
+int shim_rom(const uint8_t* data, int n, uint32_t off, uint32_t size) {
+    struct GBA* gba = core->board;
+    if (gba->memory.rom || off + n > size || size > GBA_SIZE_ROM0) return -1;
+    // the full 32 MB, as mGBA's own copy-on-write ROM: GBAUnloadROM frees that size
+    uint16_t* rom = anonymousMemoryMap(GBA_SIZE_ROM0);
+    if (!rom) return -2;
+    for (uint32_t a = 0; a < size; a += 2) rom[a >> 1] = (uint16_t)(((GBA_BASE_ROM0 + a) >> 1) & 0xFFFF);
+    memcpy((uint8_t*)rom + off, data, n);
+    gba->memory.rom = (uint32_t*)rom;
+    gba->memory.romSize = size;
+    gba->memory.romMask = toPow2(size) - 1;
+    gba->isPristine = false;
+    return 0;
+}
+
 uint32_t shim_reg(int r) { return ((struct ARMCore*)core->cpu)->gprs[r]; }
 void shim_keys(uint32_t k) { core->setKeys(core, k); }
 const uint32_t* shim_video(void) { return video; }

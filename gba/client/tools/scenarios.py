@@ -384,7 +384,7 @@ SCENARIOS = {"idle": idle, "boot": boot, "boot_resend": boot_resend, "stage": st
              "view": view, "msg": msg, "keys": keys}
 # frames each scenario needs (harness.py's default when --frames is not given)
 FRAMES = {"idle": 120, "boot": 1000, "boot_resend": 100, "stage": 1400, "view": 2000,
-          "msg": 1300, "keys": 405}
+          "msg": 1300, "keys": 407}
 
 def get(name): return SCENARIOS[name]
 

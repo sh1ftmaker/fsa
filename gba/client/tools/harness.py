@@ -28,12 +28,15 @@ FRAME = 280896                 # GBA cycles per video frame
 CMD_CYCLES = 1200              # one JOY command on the wire (~70 us)
 ACK_LIMIT = 40000              # give the serial handler at most this long to acknowledge
 MAIN_BASE, MAIN_END = 0x02025800, 0x02030598
+# the GameCube's GBAReset comes at this frame: init (~0.5 M cycles, ending near the first
+# frame boundary) is over by then in both builds, whatever their speed
+HS_FRAME = 3
+CODE_BASE, ROM_SIZE = 0x08010000, 0x80000   # tools/build.py CODE_BASE / CODE_END
 REGIONS = {  # compared; excluded parts below
     "EWRAM": (0x02000000, 0x40000), "IWRAM": (0x03000000, 0x8000), "PAL": (0x05000000, 0x400),
     "VRAM": (0x06000000, 0x18000), "OAM": (0x07000000, 0x400),
 }
 EXCLUDE = [  # (start, end, why)
-    (0x02008400, 0x02010000, "the C code (tools/build.py CODE_BASE)"),
     (0x020258C0, 0x0202F3EE, "the original code (patched call sites, traps)"),
     (0x03003040, 0x03003070, "init copies 0x140 B from intr_main (0x020258FC): the tail is Thumb code"),
     (0x03007C00, 0x03008000, "stacks (frames of different code differ below sp)"),
@@ -115,7 +118,12 @@ def start(build, port=0):
         g.run(64); t += 64
         if t > 2_000_000: raise SystemExit("stub never reached client_main")
     if build != "orig":
-        g.write(MAIN_BASE, main); g.write(0x02008400, code)
+        g.write(MAIN_BASE, main)
+        # the C code runs from a cartridge ROM (build.py CODE_BASE) that reads as open bus
+        # everywhere else, so the program sees no cartridge either way
+        buf = (ctypes.c_uint8 * len(code)).from_buffer_copy(code)
+        r = g.L.shim_rom(buf, len(code), CODE_BASE - 0x08000000, ROM_SIZE)
+        if r: raise SystemExit(f"shim_rom: {r}")
     return g
 
 def handshake(gc, port=0):
@@ -158,9 +166,27 @@ def frame_exchange(gc, words):
     w, st = gc.read()
     return w
 
+# what fn_020265A4 copies to IWRAM: the IRQ table, and intr_main with the literal pool after it
+RAM_COPIES = [(0x0202FD00, 36, 0x030014C0), (0x020258FC, 0x140, 0x03002F30)]
+_masked = {}
+
+def masked_pointers():
+    """the words build.py pointed at C functions, and their IWRAM copies: they hold C
+    addresses in the C build, so neither build's are compared"""
+    out = os.environ.get("GBA_C_OUT") or os.path.join(GB, "c")
+    p = os.path.join(out, "ptrs.txt")
+    if p not in _masked:
+        ex = []
+        for line in open(p) if os.path.exists(p) else ():
+            a = int(line, 16); ex.append((a, a + 4, "patched pointer"))
+            for src, n, dst in RAM_COPIES:
+                if src <= a < src + n: ex.append((a - src + dst, a - src + dst + 4, "its IWRAM copy"))
+        _masked[p] = ex
+    return _masked[p]
+
 def snapshot(g):
     s = {k: bytearray(g.read(a, n)) for k, (a, n) in REGIONS.items()}
-    for a, e, _ in EXCLUDE:
+    for a, e, _ in EXCLUDE + masked_pointers():
         for k, (b, n) in REGIONS.items():
             lo, hi = max(a, b), min(e, b + n)
             if lo < hi: s[k][lo - b:hi - b] = bytes(hi - lo)
@@ -168,6 +194,12 @@ def snapshot(g):
     for off in (0x006, 0x100, 0x104, 0x108, 0x10C, 0x150, 0x152, 0x154, 0x156, 0x158, 0x140, 0x202):
         io[off:off + 2] = b"\0\0"        # VCOUNT, timer counters, JOY regs, IF: live values
     io[0x004] &= ~7                      # DISPSTAT V-blank/H-blank/V-count flags
+    if s["IWRAM"][0x14F0 + 0x46] & 0x80:   # State_030014F0.waveOn: H-blank DMA writes BG2/BG3
+        for off in (0x018, 0x01C):       # HOFS every line, so their value at line 16 is live
+            io[off:off + 2] = b"\0\0"
+    for off in (0x0B0, 0x0BC, 0x0C8, 0x0D4):  # a DMA fill's source on the stack: frames differ
+        if 0x03007C00 <= struct.unpack_from("<I", io, off)[0] < 0x03008000:
+            io[off:off + 4] = b"\0\0\0\0"
     s["IO"] = io
     return s
 
@@ -188,10 +220,10 @@ def run(build, scen, frames, port=0, cover=False):
         # the state the previous frame left: the program waits for the next record here
         # (snapshots mid-frame would catch either build half-way through its work)
         res["frames"].append(snapshot(g))
-        if f == 1:
+        if f == HS_FRAME:
             res["handshake"] = handshake(gc, port)
-        elif f >= 2 and not res["handshake"]:
-            words, keys = script(f - 2, state, res["keys"][-1] if res["keys"] else None)
+        elif f > HS_FRAME and not res["handshake"]:
+            words, keys = script(f - HS_FRAME - 1, state, res["keys"][-1] if res["keys"] else None)
             g.keys(keys)
             if words is not None:
                 res["keys"].append(frame_exchange(gc, words))
@@ -217,6 +249,9 @@ def main():
     ap.add_argument("--frames", type=int, help="default: the scenario's FRAMES entry (scenarios.py)")
     ap.add_argument("--build", default="orig")
     ap.add_argument("--only")
+    ap.add_argument("--all", action="store_true", help="list every differing frame (first byte of each)")
+    ap.add_argument("--from", dest="start", type=int, default=0,
+                    help="compare from this frame on (e.g. past an init that ends at a different time)")
     args = ap.parse_args()
     sys.path.insert(0, HERE)
     import scenarios
@@ -247,12 +282,18 @@ def main():
     b = run("c", args.scenario, args.frames)
     if a["handshake"] != b["handshake"]:
         print(f"{args.scenario}: handshake differs: {a['handshake']} vs {b['handshake']}"); sys.exit(1)
+    bad = False
     for f, (x, y) in enumerate(zip(a["frames"], b["frames"])):
+        if f < args.start: continue
         d = first_diff(x, y)
-        kx = a["keys"][f - 2] if 2 <= f < len(a["keys"]) + 2 else None
-        ky = b["keys"][f - 2] if 2 <= f < len(b["keys"]) + 2 else None
+        k0 = HS_FRAME + 1
+        kx = a["keys"][f - k0] if k0 <= f < len(a["keys"]) + k0 else None
+        ky = b["keys"][f - k0] if k0 <= f < len(b["keys"]) + k0 else None
         if d or kx != ky:
-            print(f"{args.scenario}: first difference at frame {f}: {d or ''} keys {kx} vs {ky}"); sys.exit(1)
+            print(f"{args.scenario}: {'difference' if args.all else 'first difference'} at frame {f}: {d or ''} keys {kx} vs {ky}")
+            bad = True
+            if not args.all: sys.exit(1)
+    if args.all and bad: sys.exit(1)
     if a["log"] != b["log"]:
         i = next(i for i in range(min(len(a["log"]), len(b["log"]))) if a["log"][i] != b["log"][i])
         print(f"{args.scenario}: link words differ at #{i}: {a['log'][i]} vs {b['log'][i]}"); sys.exit(1)
