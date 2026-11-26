@@ -99,13 +99,14 @@ def boot_image(port=0, tick=0x12345678):
     img[0xC4] = 1; img[0xC5] = port
     struct.pack_into(">I", img, 0xC8, tick)   # the GameCube writes its OSTick big-endian
     img[0xBD] = (-(sum(img[0xA0:0xBD]) + 0x19)) & 0xFF
-    p = os.path.join(GB, f"boot_p{port}.bin"); open(p, "wb").write(img); return p
+    p = os.path.join(GB, f"boot_p{port}_{os.getpid()}.bin"); open(p, "wb").write(img); return p
 
 def start(build, port=0):
     g = Gba(boot_image(port))
     if build != "orig":
-        main = open(os.path.join(GB, "c/client_main_patched.bin"), "rb").read()
-        code = open(os.path.join(GB, "c/code.bin"), "rb").read()
+        out = os.environ.get("GBA_C_OUT") or os.path.join(GB, "c")
+        main = open(os.path.join(out, "client_main_patched.bin"), "rb").read()
+        code = open(os.path.join(out, "code.bin"), "rb").read()
     # run until the stub has unpacked client_main and jumped there
     t = 0
     while not (MAIN_BASE <= g.pc() < MAIN_END):
@@ -231,6 +232,7 @@ def main():
         print("handshake:", r["handshake"] or "ok")
         for i, k in enumerate(r["keys"]): print(i, None if k is None else f"{k:08X}")
         return
+    os.environ.setdefault("GBA_C_OUT", os.path.join(GB, f"c-{os.getpid()}"))
     cmd = [sys.executable, os.path.join(HERE, "build.py")] + (["--only", args.only] if args.only else [])
     subprocess.run(cmd, check=True)
     a = run("orig", args.scenario, args.frames)

@@ -21,7 +21,8 @@ import argparse, glob, os, struct, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # gba/client
 WT = os.path.dirname(os.path.dirname(ROOT))
 BIN = os.path.expanduser("~/.local/opt/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-")
-OUT = os.path.join(WT, "build/gba/c")
+# GBA_C_OUT: harness.py gives each compare its own directory (agents build in parallel)
+OUT = os.environ.get("GBA_C_OUT") or os.path.join(WT, "build/gba/c")
 BASE = 0x02025800
 CODE_BASE = 0x02008400
 CODE_END = 0x02010000
