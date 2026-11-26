@@ -17,9 +17,11 @@ usage:
   harness.py compare SCENARIO [--frames N] [--only NAMES]   (builds tools/build.py first)
   harness.py cover SCENARIO [--frames N] [--only NAMES]     which original code the scenario runs
      (halfwords, so pools count as not executed: 60-90 % is a fully covered function)
+  harness.py shot SCENARIO FRAME[,FRAME...] OUTDIR [--build orig|c] [--only NAMES]
+     PNGs of the screen at those frames (the frame numbers compare prints), OUTDIR/SCENARIO_BUILD_FRAME.png
   scenarios: see scenarios.py (python3 scenarios.py --list)
 """
-import argparse, ctypes, hashlib, os, struct, subprocess, sys
+import argparse, ctypes, hashlib, os, struct, subprocess, sys, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -47,6 +49,7 @@ class Gba:
         self.L = ctypes.CDLL(os.path.join(GB, "libmgbashim.so"))
         self.L.shim_reg.restype = ctypes.c_uint32
         self.L.shim_cycles.restype = ctypes.c_uint64
+        self.L.shim_video.restype = ctypes.POINTER(ctypes.c_uint8)
         r = self.L.shim_init(path.encode())
         if r: raise SystemExit(f"shim_init {path}: {r}")
     def close(self): self.L.shim_deinit()
@@ -77,6 +80,17 @@ class Gba:
             self.run(256); t += 256
         return n, bytes(d)
     def keys(self, k): self.L.shim_keys(k)
+    def screen(self):
+        """the last frame mGBA drew: 240 x 160, 4 bytes a pixel (R, G, B, unused)"""
+        return ctypes.string_at(self.L.shim_video(), 240 * 160 * 4)
+
+def write_png(path, rgbx, w=240, h=160):
+    """a plain 8-bit RGB PNG (no Pillow in build/venv)"""
+    rows = b"".join(b"\0" + bytes(b for i in range(y * w, (y + 1) * w) for b in rgbx[4 * i:4 * i + 3])
+                    for y in range(h))
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                           + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
 
 class GameCube:
     """The SDK's GBA calls as the client thread uses them."""
@@ -224,7 +238,7 @@ def wait_loop(build):
     a, e = open(os.path.join(out, "wait.txt")).read().split()
     return int(a, 16), int(e, 16)
 
-def run(build, scen, frames, port=0, cover=False, schedule=None):
+def run(build, scen, frames, port=0, cover=False, schedule=None, shots=()):
     """schedule: the frames the original was busy in (a run of the original returns it as
     res["busy"]); the C build gets its records at the same frames, and res["late"] lists
     the frames where it was not waiting when the original was (a real difference)"""
@@ -238,7 +252,8 @@ def run(build, scen, frames, port=0, cover=False, schedule=None):
     # (VCOUNT 0: mGBA's frames do not start at multiples of FRAME cycles)
     while g.vcount() != 227: g.run(64)
     while g.vcount() != 0: g.run(8)
-    res = {"frames": [], "keys": [], "log": log, "handshake": None, "busy": set(), "late": [], "straddle": set(), "idle_at": []}
+    res = {"frames": [], "keys": [], "log": log, "handshake": None, "busy": set(), "late": [], "straddle": set(), "idle_at": [],
+           "shots": {}, "sent": {}}
     script = scenarios.get(scen)
     state = {}
     last_key = None
@@ -261,6 +276,7 @@ def run(build, scen, frames, port=0, cover=False, schedule=None):
             g.run(32)
         res["idle_at"].append((g.cycles() - t0) // 1232)
         res["frames"].append(snapshot(g))
+        if f in shots: res["shots"][f] = g.screen()   # past line 160: this frame is complete
         if f == HS_FRAME:
             res["handshake"] = handshake(gc, port)
         elif f > HS_FRAME and not res["handshake"]:
@@ -280,6 +296,7 @@ def run(build, scen, frames, port=0, cover=False, schedule=None):
                     g.write(a_, bytes(d_))
                 g.keys(keys)
                 if words is not None:
+                    res["sent"][f] = words[0] >> 28
                     res["keys"].append(frame_exchange(gc, words)); last_key = res["keys"][-1]
                 else:
                     res["keys"].append(None)
@@ -298,8 +315,10 @@ def first_diff(a, b):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["run", "compare", "cover"])
+    ap.add_argument("mode", choices=["run", "compare", "cover", "shot"])
     ap.add_argument("scenario")
+    ap.add_argument("shot_frames", nargs="?", help="shot: FRAME[,FRAME...]")
+    ap.add_argument("outdir", nargs="?", help="shot: where the PNGs go")
     ap.add_argument("--frames", type=int, help="default: the scenario's FRAMES entry (scenarios.py)")
     ap.add_argument("--build", default="orig")
     ap.add_argument("--only")
@@ -325,8 +344,21 @@ def main():
     if args.mode == "run":
         r = run(args.build, args.scenario, args.frames)
         print("handshake:", r["handshake"] or "ok")
-        for i, k in enumerate(r["keys"]): print(i, None if k is None else f"{k:08X}")
+        # snapshot frame, the record kind sent after it, the key word it answered
+        for i, k in enumerate(r["keys"]):
+            f = i + HS_FRAME + 1
+            print(f, r["sent"].get(f, "-"), None if k is None else f"{k:08X}")
         return
+    def save(r):
+        for f in want:
+            p = os.path.join(args.outdir, f"{args.scenario}_{args.build}_{f}.png")
+            write_png(p, r["shots"][f]); print(p)
+    if args.mode == "shot":
+        want = sorted(int(x) for x in args.shot_frames.split(","))
+        args.frames = want[-1] + 1
+        os.makedirs(args.outdir, exist_ok=True)
+        if args.build == "orig":
+            return save(run("orig", args.scenario, args.frames, shots=set(want)))
     own = "GBA_C_OUT" not in os.environ
     os.environ.setdefault("GBA_C_OUT", os.path.join(GB, f"c-{os.getpid()}"))
     if own:
@@ -334,6 +366,10 @@ def main():
         atexit.register(shutil.rmtree, os.environ["GBA_C_OUT"], True)
     cmd = [sys.executable, os.path.join(HERE, "build.py")] + (["--only", args.only] if args.only else [])
     subprocess.run(cmd, check=True)
+    if args.mode == "shot":
+        # the original's busy frames give the C build the same record schedule as in compare
+        busy = run("orig", args.scenario, args.frames)["busy"]
+        return save(run("c", args.scenario, args.frames, schedule=busy, shots=set(want)))
     a = run("orig", args.scenario, args.frames)
     b = run("c", args.scenario, args.frames, schedule=a["busy"])
     bad = False

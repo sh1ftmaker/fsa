@@ -11,10 +11,8 @@ walking 0x11, 1..0x10, 0x12, 0x11) 110 / ~28 %; msg (boot set, kinds 9 / 13, mes
 kinds 10-12 with ack 3, one end lost and resent, 24- / 16- / 12-word records) 122 / ~39 %;
 stage (boot set, a stage's BG characters and palette, boss OBJ characters, a room's two view
 grids, 200 views) and view (the same, 600 views with every word-1 phase, the screen effects
-1-3, overlay and sub-area flags, kind 14, a room change, keys) 130 / ~49 %. Never run by
-any: the room-gimmick map builders fn_02029BF4 / fn_02029C94..fn_0202A124 and
-fn_0202B15C (need a room with gimmicks), fn_0202ECC0, fn_02027DDC (the unused IRQ slots),
-memcpy and intr_main (it runs from its IWRAM copy, so coverage does not see it).
+1-3, overlay and sub-area flags, kind 14, a room change, keys) 130 / ~49 %. Per-function coverage over all
+scenarios, poke ones included: README.md, "Per-function status".
 
 The records follow what the GameCube builds (src/game/tu_80301CD0.cpp, cls_804AA8B8):
 fillRecordHeader_803085A4 (header, word 1 by phase), fn_8030801C (kinds 9 / 13),
@@ -410,8 +408,6 @@ FRAMES = {"idle": 120, "boot": 1000, "boot_resend": 100, "stage": 1420, "view": 
 
 def get(name): return SCENARIOS[name]
 
-if __name__ == "__main__":
-    for k, v in SCENARIOS.items(): print(f"{k:12s} {FRAMES[k]:5d}  {v.__doc__.strip().splitlines()[0]}")
 
 # ---- poke scenarios (gfx2 agent): besides the records they write RAM in both builds, the
 # 64 gimmick slots, the HUD numbers, the choice cursor, to reach code no record stream
@@ -504,3 +500,60 @@ def hud(st):
         rec = vg.send(key) if k else next(vg)
         key = yield rec
 SCENARIOS["hud"] = hud; FRAMES["hud"] = 1470
+
+@scripted
+def overworld(st):
+    """boot set + stage, then what the GameCube sends while the player is on the overworld
+    (fn_80306A94 with player layer < 8): kind 5, valid 0, marks hidden, no sprite words, mark
+    3's bit 0 (fn_8022F5B0: layer >= 8), the layer-8 mask (0 here), word 1 cycling its phases.
+    Segments of 100 records: the HUD (phase 3 bit 15 = !fn_802DEBF8() && !fn_802DEBA0(), an
+    item, 3 hearts, 123 rupees); no item (0xF); a countdown t = 25 (fn_8023BC38: > 20; the
+    GameCube sends timers only at layer >= 8, so this one only shows BG1's right half); the
+    header's field_0x2_5 (pause, a message); phase 0 bit 15 (fn_80379F84); phase 3 bit 15 off;
+    then a message (an NPC on the overworld) with the HUD on"""
+    gc = Gc(sel=1)
+    yield from boot_set(gc)
+    yield from stage_set(gc)
+    h = gc.hud
+    def base(**kw):
+        h.life, h.maxlife, h.gems, h.mode1b, h.timer, h.p3_57, h.flag57 = 12, 12, 123, 3, 0, 1, 0
+        gc.f25 = 0
+        for k, v in kw.items():
+            if k == "f25": gc.f25 = v
+            else: setattr(h, k, v)
+    def seg(n, **kw):
+        base(**kw)
+        for f in range(n):
+            if h.timer > 20 and f % 60 == 59: h.timer -= 1      # the countdown, a second at a time
+            yield gc.view([None] * 4, (0x40, 0x20), [], 0), 0
+    yield from seg(100)
+    yield from seg(100, mode1b=15)
+    yield from seg(100, timer=25)
+    yield from seg(100, f25=1)
+    yield from seg(100, flag57=1)
+    yield from seg(100, p3_57=0)
+    base()
+    # a message on the overworld (an NPC talks): records 10-12, then views with mark 1's bit
+    # (message window state 1-5) until the GameCube closes it
+    show = lambda: gc.view([None] * 4, (0x40, 0x20), [], 0, msgflag=1)
+    yield from send_message(gc, [0xFFFF] + font_codes("Hello from the GBA") + [0xFFF0] + font_codes("A message window on")
+                            + [0xFFF0] + font_codes("the overworld 0123456789") + [0xFFFE], filler=show)
+    for _ in range(80): yield show(), 0
+    yield from seg(40)
+SCENARIOS["overworld"] = overworld; FRAMES["overworld"] = 1960
+
+def font_codes(text):
+    """message codes for text: a code is the byte offset of the glyph's top tile in
+    moji_english_sch (16 glyphs of 8 x 16 a row, 0x400 bytes a row): '0' is row 11, 'G' row 12,
+    'W' row 13, 'm' row 14; ' ' any code above 0x3DE0 (drawn blank). Other characters: blank."""
+    rows = ["0123456789ABCDEF", "GHIJKLMNOPQRSTUV", "WXYZabcdefghijkl", "mnopqrstuvwxyz"]
+    out = []
+    for c in text:
+        code = 0x3E00
+        for r, chars in enumerate(rows):
+            if c in chars: code = (11 + r) * 0x400 + chars.index(c) * 0x20
+        out.append(code)
+    return out
+
+if __name__ == "__main__":
+    for k, v in SCENARIOS.items(): print(f"{k:12s} {FRAMES[k]:5d}  {v.__doc__.strip().splitlines()[0]}")
