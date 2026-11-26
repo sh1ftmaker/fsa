@@ -380,11 +380,22 @@ def keys(st):
         k = (f * 0x9E37) >> 6 & 0x3FF if f >= 100 else (1 << (f // 10) % 10)
         yield gc.idle(9), k
 
+@scripted
+def sound(st):
+    """boot set, then word 1's sound request (field_0x4_0, -> 0x03001529) walking 0x11,
+    1..0x10, 0x12, 0x11, each held 6 records with 6 quiet ones between"""
+    gc = Gc(sel=1)
+    yield from boot_set(gc)
+    for v in [0x11] + list(range(1, 0x11)) + [0x12, 0x11]:
+        for k in range(12):
+            gc.hud.peak = v if k < 6 else 0
+            yield gc.idle(9), 0
+
 SCENARIOS = {"idle": idle, "boot": boot, "boot_resend": boot_resend, "stage": stage,
-             "view": view, "msg": msg, "keys": keys}
+             "view": view, "msg": msg, "keys": keys, "sound": sound}
 # frames each scenario needs (harness.py's default when --frames is not given)
 FRAMES = {"idle": 120, "boot": 1000, "boot_resend": 100, "stage": 1400, "view": 2000,
-          "msg": 1300, "keys": 407}
+          "msg": 1300, "keys": 407, "sound": 1250}
 
 def get(name): return SCENARIOS[name]
 
