@@ -14,11 +14,14 @@ from capstone.arm import ARM_OP_IMM, ARM_OP_MEM, ARM_REG_PC
 BASE = 0x02025800
 img = open(sys.argv[1], "rb").read()
 END = BASE + len(img)
+CODE_END = 0x0202F3EE   # memcpy ends here; tables, strings and assets follow (see README)
+LIB_START = 0x0202EDB0  # the unreferenced ARM mixer loops, then SWI wrappers, libgcc, memcpy
 cs = {m: Cs(CS_ARCH_ARM, f) for m, f in (("thumb", CS_MODE_THUMB), ("arm", CS_MODE_ARM))}
 for c in cs.values(): c.detail = True
 
 def u32(a): return struct.unpack_from("<I", img, a - BASE)[0]
 def inimg(a): return BASE <= a < END
+def incode(a): return BASE + 0xC0 <= a < CODE_END
 
 funcs = {}            # addr -> mode
 owner = {}            # byte addr -> (func, kind) kind in code/pool/table
@@ -28,6 +31,10 @@ def one(addr, mode):
     for i in cs[mode].disasm(img[addr - BASE:addr - BASE + 4], addr):
         return i
     return None
+
+def is_push_lr(a):
+    i = one(a, "thumb")
+    return i is not None and i.mnemonic == "push" and "lr" in i.op_str
 
 def walk(f, mode):
     blocks, seen = [f], set()
@@ -46,8 +53,13 @@ def walk(f, mode):
                 if inimg(lit):
                     for k in range(4): owner.setdefault(lit + k, (f, "pool"))
                     v = u32(lit)
-                    if inimg(v & ~1) and (v & 1):
+                    if incode(v & ~1) and (v & 1):
                         todo.append((v & ~1, "thumb"))
+            if m == "bl" and mode == "thumb" and ops and ops[0].type == ARM_OP_IMM \
+                    and f < ops[0].imm < min(next_push(f), LIB_START) and not is_push_lr(ops[0].imm) \
+                    and abs(ops[0].imm - a) >= 0x800:
+                # agbcc's long branch: `bl` to a label of the same function beyond `b` range (no return)
+                blocks.append(ops[0].imm); break
             if m == "bl" or m == "blx":
                 if ops and ops[0].type == ARM_OP_IMM:
                     todo.append((ops[0].imm, "arm" if m == "blx" else mode))
@@ -78,22 +90,34 @@ def walk(f, mode):
                 break
             a = nxt
 
+PUSHES = sorted(a for a in range(BASE + 0xC0, CODE_END, 2) if is_push_lr(a))
+def next_push(f):
+    import bisect
+    i = bisect.bisect_right(PUSHES, f)
+    return PUSHES[i] if i < len(PUSHES) else CODE_END
+
 why = {BASE + 0xC0: "entry"}
 def drain(reason):
     while todo:
         a, mode = todo.pop()
-        if not inimg(a) or a in funcs: continue
+        if not incode(a) or a in funcs: continue
         if a in owner and owner[a][1] == "code" and owner[a][0] != a: continue  # inside another function
         funcs[a] = mode; why.setdefault(a, reason)
         walk(a, mode)
 
-def is_push_lr(a):
-    i = one(a, "thumb")
-    return i is not None and i.mnemonic == "push" and "lr" in i.op_str
 
 drain("reached")
 # the IRQ handler: crt0 stores `add r0, pc, #0x18` (0x020258FC) to the IRQ vector
 todo.append((0x020258FC, "arm")); drain("irq vector")
+# three ARM routines (a sample mixer's inner loops) between the Thumb code and the libgcc
+# helpers; nothing references them (dead code linked in with the sound library)
+for a in (0x0202EDB0, 0x0202EED0, 0x0202EFC8): todo.append((a, "arm"))
+drain("ARM, unreferenced")
+# the code-pointer tables in data: three handlers at 0x0202FCF4, the IRQ table (9) copied
+# to IWRAM by the init, four handlers at 0x02030140
+for t, n in ((0x0202FCF4, 3), (0x0202FD00, 9), (0x02030140, 4)):
+    for k in range(n): todo.append((u32(t + 4 * k) & ~1, "thumb"))
+drain("data pointer")
 for rnd in range(6):
     before = len(funcs)
     # odd pointers anywhere in data (state / callback tables)
@@ -101,11 +125,11 @@ for rnd in range(6):
         a = BASE + o
         if a in owner: continue
         v = u32(a)
-        if v & 1 and inimg(v & ~1) and (v & ~1) not in owner and is_push_lr(v & ~1):
+        if v & 1 and incode(v & ~1) and (v & ~1) not in owner and is_push_lr(v & ~1):
             todo.append((v & ~1, "thumb"))
     drain("data pointer")
     # push {.., lr} prologues in unowned bytes, halfword-aligned
-    for o in range(0, len(img) - 1, 2):
+    for o in range(0, CODE_END - BASE - 1, 2):
         a = BASE + o
         if a not in owner and (a - 2) not in owner or a in owner: 
             if a in owner: continue
@@ -124,6 +148,16 @@ for f in sorted(funcs):
     code = sum(1 for k, (g, kind) in owner.items() if g == f and kind == "code")
     rows.append((f, funcs[f], last + 1 - f, code))
 covered = len(owner)
+# data regions inside functions (pools, switch tables) for disasm.py
+with open(sys.argv[2] + ".regions", "w") as out:
+    run = None
+    for a in sorted(owner):
+        f, kind = owner[a]
+        if kind == "code": continue
+        if run and run[1] == a and run[2] == kind: run[1] = a + 1; continue
+        if run: out.write(f"{run[0]:08X}\t{run[1]-run[0]:#x}\t{run[2]}\n")
+        run = [a, a + 1, kind]
+    if run: out.write(f"{run[0]:08X}\t{run[1]-run[0]:#x}\t{run[2]}\n")
 with open(sys.argv[2], "w") as out:
     out.write("addr\tmode\tsize\tcode_bytes\tseed\n")
     for f, m, s, c in rows: out.write(f"{f:08X}\t{m}\t{s:#x}\t{c}\t{why.get(f, '')}\n")

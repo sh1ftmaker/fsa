@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Run the GBA client in headless mGBA against a scripted GameCube, frame by frame, and
+compare two builds (the original against the C decomp) on the same input stream.
+
+The GameCube side follows the game's client thread (fn_80300E1C, tu_803006E8.cpp): the
+boot handshake (GBAReset, game code, disc id, the 32-byte session packet, the tick echo),
+then once a frame the record words and the key-word read (message 10). Each JOY command
+is sent the way Dolphin's integrated mGBA does it (GBASIOJOYSendCommand), then the GBA
+runs until its serial handler has acknowledged the command (JOYCNT cleared) or a limit
+passes, so the exchange follows the program instead of fixed timings.
+
+Words here are GBA-side values (what the program reads from JOY_RECV): the GameCube's
+bytes b0..b3 of each 4-byte transfer, little-endian (record bytes in memory order).
+
+usage:
+  harness.py run SCENARIO [--build orig|c] [--frames N] [--out DIR]
+  harness.py compare SCENARIO [--frames N] [--only NAMES]   (builds tools/build.py first)
+  scenarios: see scenarios.py (python3 scenarios.py --list)
+"""
+import argparse, ctypes, hashlib, os, struct, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+GB = os.path.join(WT, "build/gba")
+FRAME = 280896                 # GBA cycles per video frame
+CMD_CYCLES = 1200              # one JOY command on the wire (~70 us)
+ACK_LIMIT = 40000              # give the serial handler at most this long to acknowledge
+MAIN_BASE, MAIN_END = 0x02025800, 0x02030598
+REGIONS = {  # compared; excluded parts below
+    "EWRAM": (0x02000000, 0x40000), "IWRAM": (0x03000000, 0x8000), "PAL": (0x05000000, 0x400),
+    "VRAM": (0x06000000, 0x18000), "OAM": (0x07000000, 0x400),
+}
+EXCLUDE = [  # (start, end, why)
+    (0x02008400, 0x02010000, "the C code (tools/build.py CODE_BASE)"),
+    (0x020258C0, 0x0202F3EE, "the original code (patched call sites, traps)"),
+    (0x03003040, 0x03003070, "init copies 0x140 B from intr_main (0x020258FC): the tail is Thumb code"),
+    (0x03007C00, 0x03008000, "stacks (frames of different code differ below sp)"),
+]
+
+class Gba:
+    def __init__(self, path):
+        self.L = ctypes.CDLL(os.path.join(GB, "libmgbashim.so"))
+        self.L.shim_reg.restype = ctypes.c_uint32
+        self.L.shim_cycles.restype = ctypes.c_uint64
+        r = self.L.shim_init(path.encode())
+        if r: raise SystemExit(f"shim_init {path}: {r}")
+    def close(self): self.L.shim_deinit()
+    def run(self, n):
+        if n > 0: self.L.shim_run(int(n))
+    def cycles(self): return self.L.shim_cycles()
+    def pc(self): return self.L.shim_reg(15)
+    def read(self, a, n):
+        b = (ctypes.c_uint8 * n)(); self.L.shim_read(a, b, n); return bytes(b)
+    def write(self, a, data):
+        b = (ctypes.c_uint8 * len(data)).from_buffer_copy(data); self.L.shim_write(a, b, len(data))
+    def io(self):
+        b = (ctypes.c_uint8 * 0x400)(); self.L.shim_io(b); return bytes(b)
+    def joycnt(self): return struct.unpack_from("<H", self.io(), 0x140)[0]
+    def joy(self, cmd, data=b"\0\0\0\0\0"):
+        d = (ctypes.c_uint8 * 5).from_buffer_copy(data.ljust(5, b"\0"))
+        n = self.L.shim_joy(cmd, d)
+        self.run(CMD_CYCLES)
+        t = 0
+        while self.joycnt() & 7 and t < ACK_LIMIT:
+            self.run(256); t += 256
+        return n, bytes(d)
+    def keys(self, k): self.L.shim_keys(k)
+
+class GameCube:
+    """The SDK's GBA calls as the client thread uses them."""
+    def __init__(self, gba, log):
+        self.g, self.log = gba, log
+    def reset(self):
+        n, d = self.g.joy(0xFF); return d[2] if n > 0 else None
+    def status(self):
+        n, d = self.g.joy(0x00); return d[2] if n > 0 else None
+    def read(self):
+        n, d = self.g.joy(0x14)
+        if n <= 0: return None, None
+        w = struct.unpack_from("<I", d)[0]; self.log.append(("read", w)); return w, d[4]
+    def write(self, w):
+        n, d = self.g.joy(0x15, struct.pack("<I", w)); self.log.append(("write", w))
+        return d[0] if n > 0 else None
+
+def boot_image(port=0, tick=0x12345678):
+    """client_thread.bin as the game patches it before GBAJoyBoot, plus what the BIOS's JOY
+    boot leaves in the header (0xC4 boot mode 1 = JOY bus, 0xC5 the port: FIXME, assumed
+    from the packet the GameCube expects, {1, port, 0, 1, tick})."""
+    img = bytearray(open(os.path.join(GB, "client_thread.bin"), "rb").read())
+    img[0xAC:0xB0] = b"G4SE"
+    img[0xC4] = 1; img[0xC5] = port
+    struct.pack_into(">I", img, 0xC8, tick)   # the GameCube writes its OSTick big-endian
+    img[0xBD] = (-(sum(img[0xA0:0xBD]) + 0x19)) & 0xFF
+    p = os.path.join(GB, f"boot_p{port}.bin"); open(p, "wb").write(img); return p
+
+def start(build, port=0):
+    g = Gba(boot_image(port))
+    if build != "orig":
+        main = open(os.path.join(GB, "c/client_main_patched.bin"), "rb").read()
+        code = open(os.path.join(GB, "c/code.bin"), "rb").read()
+    # run until the stub has unpacked client_main and jumped there
+    t = 0
+    while not (MAIN_BASE <= g.pc() < MAIN_END):
+        g.run(64); t += 64
+        if t > 2_000_000: raise SystemExit("stub never reached client_main")
+    if build != "orig":
+        g.write(MAIN_BASE, main); g.write(0x02008400, code)
+    return g
+
+def handshake(gc, port=0):
+    """messages 8 then the packet callback (fn_80300A8C) with an unchanged packet."""
+    gc.reset()
+    st = gc.status()
+    if st != 0x28: return f"status {st} after reset"
+    code, st = gc.read()
+    if code != int.from_bytes(b"G4SE", "little"): return f"game code {code:#x}"
+    if gc.status() != 0x20: return "no 0x20 after game code"
+    gc.write(int.from_bytes(b"G4SE", "little"))
+    if gc.status() != 0x30: return "no 0x30 after disc id"
+    gc.write(4)
+    pkt = b""
+    for _ in range(8):
+        if gc.status() != 0x38: return "packet word not ready"
+        w, st = gc.read(); pkt += struct.pack("<I", w)
+    if gc.status() != 0x30: return "no 0x30 before tick"
+    gc.write(0x0BADF00D)
+    if gc.status() != 0x38: return "tick not echoed"
+    w, st = gc.read()
+    if w != 0x0BADF00D: return f"tick echo {w:#x}"
+    return None
+
+def frame_exchange(gc, words):
+    """message 10: the record's words, then the key word once RECV is clear."""
+    sel = (words[0] >> 24) & 3
+    for i, w in enumerate(words):
+        # the first word waits for status 0x30; with 26-word records (sel 0) every word does,
+        # otherwise the rest go out back to back
+        if i == 0 or sel == 0:
+            for _ in range(50):
+                st = gc.status()
+                if st is None: return None
+                if st == 0x30: break
+        gc.write(w)
+    for _ in range(50):
+        st = gc.status()
+        if st is not None and st & 0x30 == 0x30 and not st & 2: break
+    w, st = gc.read()
+    return w
+
+def snapshot(g):
+    s = {k: bytearray(g.read(a, n)) for k, (a, n) in REGIONS.items()}
+    for a, e, _ in EXCLUDE:
+        for k, (b, n) in REGIONS.items():
+            lo, hi = max(a, b), min(e, b + n)
+            if lo < hi: s[k][lo - b:hi - b] = bytes(hi - lo)
+    io = bytearray(g.io())
+    for off in (0x006, 0x100, 0x104, 0x108, 0x10C, 0x150, 0x152, 0x154, 0x156, 0x158, 0x140, 0x202):
+        io[off:off + 2] = b"\0\0"        # VCOUNT, timer counters, JOY regs, IF: live values
+    io[0x004] &= ~7                      # DISPSTAT V-blank/H-blank/V-count flags
+    s["IO"] = io
+    return s
+
+def run(build, scen, frames, port=0):
+    import scenarios
+    g = start(build, port)
+    log = []
+    gc = GameCube(g, log)
+    # line up with a frame boundary of the GBA's own video timing
+    g.run(FRAME - g.cycles() % FRAME)
+    res = {"frames": [], "keys": [], "log": log, "handshake": None}
+    script = scenarios.get(scen)
+    state = {}
+    for f in range(frames):
+        t0 = g.cycles()
+        g.run(16 * 1232)                       # the exchange starts at line 16 (well clear of V-blank)
+        # the state the previous frame left: the program waits for the next record here
+        # (snapshots mid-frame would catch either build half-way through its work)
+        res["frames"].append(snapshot(g))
+        if f == 1:
+            res["handshake"] = handshake(gc, port)
+        elif f >= 2 and not res["handshake"]:
+            words, keys = script(f - 2, state, res["keys"][-1] if res["keys"] else None)
+            g.keys(keys)
+            if words is not None:
+                res["keys"].append(frame_exchange(gc, words))
+            else:
+                res["keys"].append(None)
+        g.run(t0 + FRAME - g.cycles())
+    g.close()
+    return res
+
+def first_diff(a, b):
+    for k in a:
+        if a[k] != b[k]:
+            i = next(i for i in range(len(a[k])) if a[k][i] != b[k][i])
+            base = REGIONS[k][0] if k in REGIONS else 0x04000000
+            return f"{k} @ 0x{base + i:08X}: {a[k][i]:02X} vs {b[k][i]:02X}"
+    return None
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mode", choices=["run", "compare"])
+    ap.add_argument("scenario")
+    ap.add_argument("--frames", type=int, default=120)
+    ap.add_argument("--build", default="orig")
+    ap.add_argument("--only")
+    args = ap.parse_args()
+    sys.path.insert(0, HERE)
+    if args.mode == "run":
+        r = run(args.build, args.scenario, args.frames)
+        print("handshake:", r["handshake"] or "ok")
+        for i, k in enumerate(r["keys"]): print(i, None if k is None else f"{k:08X}")
+        return
+    cmd = [sys.executable, os.path.join(HERE, "build.py")] + (["--only", args.only] if args.only else [])
+    subprocess.run(cmd, check=True)
+    a = run("orig", args.scenario, args.frames)
+    b = run("c", args.scenario, args.frames)
+    if a["handshake"] != b["handshake"]:
+        print(f"{args.scenario}: handshake differs: {a['handshake']} vs {b['handshake']}"); sys.exit(1)
+    for f, (x, y) in enumerate(zip(a["frames"], b["frames"])):
+        d = first_diff(x, y)
+        kx = a["keys"][f - 2] if 2 <= f < len(a["keys"]) + 2 else None
+        ky = b["keys"][f - 2] if 2 <= f < len(b["keys"]) + 2 else None
+        if d or kx != ky:
+            print(f"{args.scenario}: first difference at frame {f}: {d or ''} keys {kx} vs {ky}"); sys.exit(1)
+    if a["log"] != b["log"]:
+        i = next(i for i in range(min(len(a["log"]), len(b["log"]))) if a["log"][i] != b["log"][i])
+        print(f"{args.scenario}: link words differ at #{i}: {a['log'][i]} vs {b['log'][i]}"); sys.exit(1)
+    print(f"{args.scenario}: identical over {args.frames} frames "
+          f"({len(a['log'])} link words, handshake {a['handshake'] or 'ok'})")
+
+if __name__ == "__main__":
+    main()
