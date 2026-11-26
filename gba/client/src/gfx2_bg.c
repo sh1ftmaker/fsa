@@ -4,22 +4,22 @@
 /* The 64 x 64 map buffers hold four 32 x 32 screen blocks (left/right in bit 10 of the
  * entry index, top/bottom in bit 11), as a 512 x 512 BG (size 3) wants them. A metatile is
  * 2 x 2 entries; these step one metatile and cross into the neighbouring screen block. */
-static inline u32 MetaRight(u32 pos)
+static __attribute__((noinline)) u32 MetaRight(u32 pos)
 {
     return ((pos + 2) & 0x1F) == 0 ? pos + 0x3E2 : pos + 2;
 }
 
-static inline u32 MetaLeft(u32 pos)
+static __attribute__((noinline)) u32 MetaLeft(u32 pos)
 {
     return (pos & 0x1F) == 0 ? pos - 0x3E2 : pos - 2;
 }
 
-static inline u32 MetaDown(u32 pos)
+static __attribute__((noinline)) u32 MetaDown(u32 pos)
 {
     return (pos & 0x400) != ((pos + 0x40) & 0x400) ? pos + 0x440 : pos + 0x40;
 }
 
-static inline u32 MetaUp(u32 pos)
+static __attribute__((noinline)) u32 MetaUp(u32 pos)
 {
     return (pos & 0x400) != ((pos - 0x40) & 0x400) ? pos - 0x440 : pos - 0x40;
 }
@@ -116,16 +116,15 @@ void fn_02029EF4(u32 pos, u32 a, u32 b, u32 c, u32 d, u32 e, u32 f)
     fn_02029C94(p, f);
 }
 
-/* A column of five below pos; a is not drawn. */
+/* A column of six from pos. */
 void fn_02029FA4(u32 pos, u32 a, u32 b, u32 c, u32 d, u32 e, u32 f)
 {
     u32 p;
 
-    /* FIXME: unlike fn_02029EF4 nothing is drawn at pos (a unused), and the second step
-     * tests pos instead of p, as in the original. */
-    (void)a;
+    fn_02029C94(pos, a);
     p = MetaDown(pos);
     fn_02029C94(p, b);
+    /* FIXME: as in fn_02029EF4 the original tests pos, not p, here */
     p = (pos & 0x400) != ((pos + 0x40) & 0x400) ? p + 0x440 : p + 0x40;
     fn_02029C94(p, c);
     p = MetaDown(p);
@@ -180,6 +179,8 @@ static void CopyMetatile(u32 dst, u32 src)
 }
 
 /* Gimmick kind, state set (the slot's flag bit is 1). */
+/* no jump table: the kinds are sparse (up to 0x3EC), a table would be 4 KB */
+__attribute__((optimize("no-jump-tables")))
 static void DrawGimmickOn(u32 pos, u32 kind)
 {
     switch (kind) {
@@ -325,6 +326,7 @@ static void DrawGimmickOn(u32 pos, u32 kind)
 }
 
 /* Gimmick kind, state clear. */
+__attribute__((optimize("no-jump-tables")))
 static void DrawGimmickOff(u32 pos, u32 kind)
 {
     switch (kind) {
