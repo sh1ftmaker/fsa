@@ -170,15 +170,16 @@ void fn_0202BC58(const u32 *src, int col, int row, u8 bottom)
 
 /* Render the message, a few cells a frame: until a cell has been read past the highest
  * index so far (one per frame, with sound 10), or the whole page at once after A
- * (gMsgFast_03005BC8) or when a choice is open. Sets gState_030014F0.field_0x4A bit 0
- * when the page is full or the text runs out (index > 0x7F, 0x80 steps). */
+ * (gMsgFast_03005BC8) or when a choice is open. Sets gState_030014F0.keyBit15 (the key
+ * word's bit 15 to the GameCube) when the page is full, at the end (0xFFFE) or when the
+ * text runs out (index > 0x7F, 0x80 steps). */
 void fn_0202BC9C(void)
 {
     int sound = 0;          /* at most one sound a call */
     int start, pos, i;
     u32 c, addr;
 
-    if (gMsgText_030025A0[0] == 0xFFFF) {
+    if (MSG_TEXT[0] == 0xFFFF) {
         /* a new message */
         gMsgColor_03005C34 = 0;
         gMsgSavedColor_03005BC0 = 0;
@@ -208,11 +209,11 @@ void fn_0202BC9C(void)
             return;
     }
 
-    if (gMsgText_030025A0[0] == 0xFFFF) {
+    if (MSG_TEXT[0] == 0xFFFF) {
         fn_0202B718();
-        gMsgText_030025A0[0] = MSG_START;
+        MSG_TEXT[0] = MSG_START;
         gMsgChoice_03005B58 = 0;
-        if (gMsgText_030025A0[1] != MSG_NO_SOUND) {
+        if (MSG_TEXT[1] != MSG_NO_SOUND) {
             if (gMsgOpened_03005C30 == 0) {
                 gMsgOpened_03005C30 = 1;
                 if (!sound) {
@@ -242,10 +243,10 @@ void fn_0202BC9C(void)
         }
 
         pos = gMsgPos_03005B64;
-        c = gMsgText_030025A0[pos];
+        c = MSG_TEXT[pos];
         if (c == MSG_START) {
             gMsgPos_03005B64 = pos + 1;
-            if (gMsgText_030025A0[pos + 1] == MSG_NO_SOUND)
+            if (MSG_TEXT[pos + 1] == MSG_NO_SOUND)
                 gMsgPos_03005B64 = pos + 2;
             goto next;
         }
@@ -344,12 +345,12 @@ void fn_0202BC9C(void)
         }
 
         pos = gMsgPos_03005B64;
-        c = gMsgText_030025A0[pos];
+        c = MSG_TEXT[pos];
         if (c == MSG_NEWLINE) {
             if (gMsgPageState_03005B5C != 0)
                 goto blank;
             gMsgPageState_03005B5C = 1;
-            if (gMsgText_030025A0[pos - 1] == c) {
+            if (MSG_TEXT[pos - 1] == c) {
                 /* an empty line: one blank cell, then the rest blank as usual */
                 fn_0202B770(FONT_BLANK_TOP);
                 gMsgDstTop_03005B54 = NextCell(gMsgDstTop_03005B54);
@@ -381,7 +382,7 @@ blank:
         }
 
         /* a character: its code is the byte offset of its top tile in the font */
-        fn_0202B770(gFont_02038000 + gMsgText_030025A0[gMsgPos_03005B64]);
+        fn_0202B770(gFont_02038000 + MSG_TEXT[gMsgPos_03005B64]);
         gMsgPos_03005B64++;
 advance:
         if (gMsgCell_03005B60 == start || gMsgCell_03005B60 % MSG_LINE_CELLS != 0) {
@@ -401,7 +402,7 @@ next:
                     sound = 1;
                 }
             } else {
-                gState_030014F0.field_0x4A |= 1;
+                gState_030014F0.keyBit15 = 1;
                 gMsgDone_03005B90 = 0xFF;
             }
             if (gKeysNew_03002564 & 1)
@@ -419,7 +420,7 @@ next:
         && gMsgSteps_03005C20 <= 0x80)
         return;
 page_done:
-    gState_030014F0.field_0x4A |= 1;
+    gState_030014F0.keyBit15 = 1;
 }
 
 /* The window's frame entries (rows 12 and 19, columns 0 and 29) */
@@ -506,7 +507,7 @@ static void DrawChoice(int k, int selected, int half)
 
 static void DrawChoices(int count, int half)
 {
-    int sel = gState_030014F0.field_0x38;
+    int sel = gState_030014F0.choice;
     int k;
 
     if (sel < 1 || sel > count)
@@ -526,7 +527,8 @@ void fn_0202C780(void)
     if (gMsgEnable_03002560 == 0) {
         fn_0202C55C();
     } else {
-        if ((u8)(gRecord_030046C0.field_0x29 - 10) > 2 && (gState_030014F0.field_0x49 & 0x40)) {
+        if ((u8)(gRecord_030046C0.kind - REC_MSG_START) > REC_MSG_END - REC_MSG_START
+            && gState_030014F0.msgOpen) {
             fn_0202BC9C();
             switch (gMsgChoice_03005B58) {
             case 3: DrawChoices(3, 0); break;

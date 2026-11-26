@@ -1,15 +1,6 @@
 /* gfx2 globals: symbol = address; (original layout) */
 
-/* core's (to move to ram_core.ld once client.h has them) */
-gState_030014F0 = 0x030014F0;
-gRecord_030046C0 = 0x030046C0;
-gMsgEnable_03002560 = 0x03002560;
-gKeysNew_03002564 = 0x03002564;
-gMsgText_030025A0 = 0x030025A0;
-gGimmickFlags_03003898 = 0x03003898;
-gGimmickFlags_03001424 = 0x03001424;
-
-/* shared with fn_02029344 */
+/* also used by gfx1 (gfx1.h declares them) */
 gGimmickPos_03002EA0 = 0x03002EA0;
 gGimmickKind_03001430 = 0x03001430;
 
@@ -18,7 +9,6 @@ gBgMap_02031000 = 0x02031000;
 gFont_02038000 = 0x02038000;
 gBgASpl_0203C000 = 0x0203C000;
 gBgMap_0203E000 = 0x0203E000;
-gHudMap_03003CA0 = 0x03003CA0;
 
 /* data tables in the image */
 gGimmickCountMask_0202FD5C = 0x0202FD5C;

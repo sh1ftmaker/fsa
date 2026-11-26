@@ -4,56 +4,10 @@
 #ifndef GFX2_H
 #define GFX2_H
 #include "gba.h"
+#include "client.h"
+#include "gfx1.h"   /* gBgMap_*, gBgASpl_0203C000, gGimmick*, fn_02029BF4, fn_02027150 */
 
-/* ---- Shared state the core agent owns (declared here until client.h has them) ---- */
-
-/* core's: the client state block at 0x030014F0 (only the fields gfx2 uses). */
-struct ClientState_030014F0 {
-    u8 unk_00[0x08];
-    u16 field_0x08;         /* the player's x in pixels (>> 3 = map column; fn_0202B1CC) */
-    u16 field_0x0A;         /* the player's y in pixels */
-    u8 unk_0C[0x22 - 0x0C];
-    s16 field_0x22;         /* the HUD counter (shown clamped to 0..9999, minus sign when < 0) */
-    u16 field_0x24;         /* a 1-2 digit number shown at the player or in the HUD (0 = none) */
-    u16 field_0x26;         /* map index (32 x 32) where that number is drawn; 0x1E = not drawn */
-    u8 unk_28[0x34 - 0x28];
-    u8 field_0x34;          /* the item box's icon (index into gItemIcons_0202FDC4) */
-    u8 field_0x35;          /* life in quarter hearts */
-    u8 field_0x36;
-    u8 field_0x37;          /* heart containers x 4 */
-    u8 field_0x38;          /* the message choice cursor, 1-based */
-    u8 unk_39[0x47 - 0x39];
-    u8 field_0x47;          /* bit 0: hide the number */
-    u8 field_0x48;          /* bit 6: the number goes into the HUD instead of next to the player */
-    u8 field_0x49;          /* bit 6: a message is open */
-    u8 field_0x4A;          /* bit 0: the message page is complete (fn_0202BC9C sets it) */
-};
-extern struct ClientState_030014F0 gState_030014F0;
-
-/* core's: the record block at 0x030046C0 (only the fields gfx2 uses). */
-struct ClientRecord_030046C0 {
-    u8 unk_00[0x29];
-    u8 field_0x29;          /* the current record kind (10-12 = message records) */
-    u8 unk_2A[0x2C - 0x2A];
-    u8 field_0x2C;          /* this GBA's player number (OBJ/BG palette 6 + n) */
-};
-extern struct ClientRecord_030046C0 gRecord_030046C0;
-
-extern u8 gMsgEnable_03002560;       /* core's: 0 = no message window */
-extern u16 gKeysNew_03002564;        /* core's: bit 0 = A pressed this frame (FIXME: new vs held) */
-extern vu16 gMsgText_030025A0[];     /* core's: the message text the GameCube sent (u16 codes) */
-extern u32 gGimmickFlags_03003898;   /* core's: per-slot on/off bits, slots 0-31 */
-extern u32 gGimmickFlags_03001424;   /* core's: slots 32-63 */
-
-/* shared with fn_02029344 (gfx1?): the room's 64 gimmick slots */
-extern u16 gGimmickPos_03002EA0[64];  /* index into the 64 x 64 BG map buffers; 0xFFFF = empty */
-extern u16 gGimmickKind_03001430[64];
-
-/* ---- BG ---- */
-extern u16 gBgASpl_0203C000[];       /* bg_a_spl: 4 map entries per 16 x 16 metatile id */
-extern u16 gBgMap_0203E000[0x1000];  /* 64 x 64 map entries = 4 screen blocks (FIXME: which BG) */
-extern u16 gBgMap_02031000[0x1000];  /* the other layer's 64 x 64 map */
-extern u16 gHudMap_03003CA0[0x400];  /* a 32 x 32 screen block copy: HUD and message window */
+/* ---- BG (the map buffers are in gfx1.h; gHudMap_03003CA0 in client.h) ---- */
 
 extern const u32 gGimmickCountMask_0202FD5C[8];
 extern const u8 gGimmickCountShift_0202FD7C[8];
@@ -62,6 +16,10 @@ extern const u16 gGimmickCountTileB_0202FDA4[16];
 extern const u16 gItemIcons_0202FDC4[14][4];
 extern const u8 gItemIconCells_0202FE34[4];
 extern const u16 gMsgSounds_0202FE38[6];
+
+/* The message text: read through a volatile view (the original reloads each code for every
+ * comparison, as for a volatile buffer the link fills). */
+#define MSG_TEXT ((vu16 *)gMsgText_030025A0)
 
 /* ---- font (moji_english_sch at 0x02038000: 16 cells a row, a cell's bottom half one row
  * (0x200 bytes) below its top half) ---- */
@@ -103,10 +61,6 @@ extern s32 gYazIn_03005C48;
 extern const u8 *gYazSrc_03005C4C;
 extern u8 gYazCode_03005C50;
 extern s32 gYazOutSize_03005C54;
-
-/* functions elsewhere */
-void fn_02029BF4(u32 pos, u32 a, u32 b);
-void fn_02027150(u32 se);
 
 /* gfx2 */
 void fn_02029C94(u32 pos, u32 id);

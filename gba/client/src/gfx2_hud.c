@@ -1,10 +1,10 @@
 #include "gba.h"
 #include "gfx2.h"
 
-/* BG screen block 21 (0x0600A800), where the number next to the player is drawn. */
+/* BG screen block 21 (0x0600A800), where the timer next to the player is drawn. */
 #define BG_MAP_SB21 ((vu16 *)(VRAM + 0xA800))
 
-/* Character tiles of the number's two 8 x 16 digits (tile = address / 32 from VRAM). */
+/* Character tiles of the timer's two 8 x 16 digits (tile = address / 32 from VRAM). */
 #define NUM_TILE_TENS   0x30E
 #define NUM_TILE_ONES   0x30F
 #define NUM_TILE_BOTTOM 0x10            /* the bottom half sits one tile row (16 tiles) lower */
@@ -15,10 +15,10 @@
 
 #define CPU_FAST_SET_COPY_TILE 8        /* CpuFastSet: 8 words, copy */
 
-/* The HUD's copy of the number: 2 x 2 cells at column 14, row 4. */
+/* The HUD's copy of the timer: 2 x 2 cells at column 14, row 4. */
 #define HUD_NUM 0x8E
 
-/* Clear the HUD copy of the number. */
+/* Clear the HUD copy of the timer. */
 void fn_0202B0EC(void)
 {
     gHudMap_03003CA0[HUD_NUM] = 0;
@@ -27,10 +27,10 @@ void fn_0202B0EC(void)
     gHudMap_03003CA0[HUD_NUM + 0x21] = 0;
 }
 
-/* Clear the number next to the player (screen block 21), if drawn. */
+/* Clear the timer next to the player (screen block 21), if drawn. */
 void fn_0202B114(void)
 {
-    struct ClientState_030014F0 *s = &gState_030014F0;
+    struct State_030014F0 *s = &gState_030014F0;
 
     if (s->field_0x26 != 0x1E) {
         BG_MAP_SB21[s->field_0x26] = 0;
@@ -66,21 +66,21 @@ void fn_0202B15C(const u16 *src, vu16 *dst)
     }
 }
 
-/* The 1-2 digit number (field_0x24): hidden, in the HUD at (14, 4), or on screen block 21
+/* The timer (field_0x24, 1-2 digits): hidden, in the HUD at (14, 4), or on screen block 21
  * above the player in palette 6 + player. */
 void fn_0202B1CC(void)
 {
-    struct ClientState_030014F0 *s = &gState_030014F0;
+    struct State_030014F0 *s = &gState_030014F0;
     u16 n = s->field_0x24;
     u16 tens, ones;
 
-    if (n == 0 || (s->field_0x47 & 1)) {
+    if (n == 0 || (s->field_0x47_0 & 1)) {
         fn_0202B0EC();
         fn_0202B114();
         return;
     }
 
-    if (s->field_0x48 & 0x40) {
+    if (s->field_0x48_6) {
         if (n > 9) {
             n = s->field_0x24;
             tens = n / 10;
@@ -107,7 +107,7 @@ void fn_0202B1CC(void)
 
     if (s->field_0x26 == 0x1E) {
         /* first frame: two rows above the player's cell */
-        s->field_0x26 = s->field_0x0A >> 3;
+        s->field_0x26 = s->field_0x0a >> 3;
         if (s->field_0x26 > 2)
             s->field_0x26 -= 2;
         s->field_0x26 = (s->field_0x26 << 5) + (s->field_0x08 >> 3);
@@ -121,9 +121,9 @@ void fn_0202B1CC(void)
         fn_0202B15C((const u16 *)(FONT_DIGITS_TOP + ones * 32), NUM_CHARS_ONES_TOP);
         fn_0202B15C((const u16 *)(FONT_DIGITS_BOTTOM + ones * 32), NUM_CHARS_ONES_BOTTOM);
         fn_0202B0EC();
-        BG_MAP_SB21[s->field_0x26] = ((gRecord_030046C0.field_0x2C + 6) << 12) | NUM_TILE_TENS;
+        BG_MAP_SB21[s->field_0x26] = ((gRecord_030046C0.selfPlayer + 6) << 12) | NUM_TILE_TENS;
         BG_MAP_SB21[s->field_0x26 + 0x20] =
-            ((gRecord_030046C0.field_0x2C + 6) << 12) | (NUM_TILE_TENS + NUM_TILE_BOTTOM);
+            ((gRecord_030046C0.selfPlayer + 6) << 12) | (NUM_TILE_TENS + NUM_TILE_BOTTOM);
     } else {
         ones = s->field_0x24 % 10;
         fn_0202B15C((const u16 *)(FONT_DIGITS_TOP + ones * 32), NUM_CHARS_ONES_TOP);
@@ -132,9 +132,9 @@ void fn_0202B1CC(void)
         BG_MAP_SB21[s->field_0x26] = 0;
         BG_MAP_SB21[s->field_0x26 + 0x20] = 0;
     }
-    BG_MAP_SB21[s->field_0x26 + 1] = ((gRecord_030046C0.field_0x2C + 6) << 12) | NUM_TILE_ONES;
+    BG_MAP_SB21[s->field_0x26 + 1] = ((gRecord_030046C0.selfPlayer + 6) << 12) | NUM_TILE_ONES;
     BG_MAP_SB21[s->field_0x26 + 0x21] =
-        ((gRecord_030046C0.field_0x2C + 6) << 12) | (NUM_TILE_ONES + NUM_TILE_BOTTOM);
+        ((gRecord_030046C0.selfPlayer + 6) << 12) | (NUM_TILE_ONES + NUM_TILE_BOTTOM);
 }
 
 /* BG map entry: tile | hflip 0x400 | vflip 0x800 | palette << 12 */
@@ -145,10 +145,11 @@ void fn_0202B1CC(void)
 #define HUD_TILE_MINUS       0x134B
 
 /* The HUD on gHudMap_03003CA0: the item box (columns 26-29, rows 0-3) with its icon, ten
- * hearts at row 1 from column 2, and the counter (field_0x22) at row 2 from column 1. */
+ * hearts at row 1 from column 2, and the counter (field_0x22: rupees / force gems) at row 2
+ * from column 1. */
 void fn_0202B4AC(void)
 {
-    struct ClientState_030014F0 *s = &gState_030014F0;
+    struct State_030014F0 *s = &gState_030014F0;
     u16 *map = gHudMap_03003CA0;
     u16 digits[4];
     u16 *p;
@@ -170,8 +171,8 @@ void fn_0202B4AC(void)
     map[0x7C] = 0xB59;
     map[0x7D] = 0xF5B;
 
-    life = s->field_0x37;
-    part = s->field_0x35;
+    life = s->maxLife;
+    part = s->life;
     p = &map[0x22];
     for (i = 9; i >= 0; i--, p++) {
         if (life == 0) {
