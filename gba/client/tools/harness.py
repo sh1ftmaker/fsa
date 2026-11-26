@@ -198,6 +198,10 @@ def snapshot(g):
     if s["IWRAM"][0x14F0 + 0x46] & 0x80:   # State_030014F0.waveOn: H-blank DMA writes BG2/BG3
         for off in (0x018, 0x01C):       # HOFS every line, so their value at the snapshot is live
             io[off:off + 2] = b"\0\0"
+    for off in (0x0B0, 0x0BC, 0x0C8, 0x0D4):  # an H-blank DMA's source moves every line, a
+        cnt = struct.unpack_from("<H", io, off + 10)[0]   # stopped one's is stale
+        if cnt & 0x3000 == 0x2000 or not cnt & 0x8000:
+            io[off:off + 4] = b"\0\0\0\0"
     for off in (0x0B0, 0x0BC, 0x0C8, 0x0D4):  # a DMA fill's source on the stack: frames differ
         if 0x03007C00 <= struct.unpack_from("<I", io, off)[0] < 0x03008000:
             io[off:off + 4] = b"\0\0\0\0"

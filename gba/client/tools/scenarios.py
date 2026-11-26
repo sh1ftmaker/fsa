@@ -3,7 +3,18 @@
 (record words or None, GBA keys). Record words are GBA-side (JOY_RECV) values: the
 record's bytes b0..b3 of each transfer, little-endian.
 
-SCENARIO NOTES (written by hand; fill in after `harness.py cover`): see COVERAGE below.
+What they cover (`harness.py cover`, 2026-11-26; of the 157 live functions): idle and keys
+(kind 9 every frame; keys: every key pattern, the key word's CRC) run 58 functions, ~12 % of
+the live code; boot (the 11-file boot set, Yaz0, ack 2) 68 / ~16 %; boot_resend (a lost file
+end, resent after 60 frames) 63 / ~14 %; sound (boot set, then word 1's sound request
+walking 0x11, 1..0x10, 0x12, 0x11) 110 / ~28 %; msg (boot set, kinds 9 / 13, messages of
+kinds 10-12 with ack 3, one end lost and resent, 24- / 16- / 12-word records) 122 / ~39 %;
+stage (boot set, a stage's BG characters and palette, boss OBJ characters, a room's two view
+grids, 200 views) and view (the same, 600 views with every word-1 phase, the screen effects
+1-3, overlay and sub-area flags, kind 14, a room change, keys) 130 / ~49 %. Never run by
+any: the room-gimmick map builders fn_02029BF4 / fn_02029C94..fn_0202A124 and
+fn_0202B15C (need a room with gimmicks), fn_0202ECC0, fn_02027DDC (the unused IRQ slots),
+memcpy and intr_main (it runs from its IWRAM copy, so coverage does not see it).
 
 The records follow what the GameCube builds (src/game/tu_80301CD0.cpp, cls_804AA8B8):
 fillRecordHeader_803085A4 (header, word 1 by phase), fn_8030801C (kinds 9 / 13),
@@ -309,7 +320,7 @@ def views(gc, frames, keys=lambda f: 0, kind=5):
         h.mode1 = (f // 35) % 4; h.mode1b = 15 if f < 60 else (f // 10) % 16
         h.states = (f * 0x1B) & 0xFF; h.f74 = (f // 9) % 16; h.f70 = (f // 11) % 16
         gc.valid = 1 if (f // 80) % 2 else 0
-        gc.f32 = (f // 50) % 4
+        gc.f32 = [1, 0, 2, 0, 3, 0][(f // 40) % 6]   # each screen effect, then off (so the next can start)
         gc.f25 = 0 if f % 90 < 70 else 1
         gc.links = (f // 13) % 16
         marks = []
@@ -394,7 +405,7 @@ def sound(st):
 SCENARIOS = {"idle": idle, "boot": boot, "boot_resend": boot_resend, "stage": stage,
              "view": view, "msg": msg, "keys": keys, "sound": sound}
 # frames each scenario needs (harness.py's default when --frames is not given)
-FRAMES = {"idle": 120, "boot": 1000, "boot_resend": 100, "stage": 1400, "view": 2000,
+FRAMES = {"idle": 120, "boot": 1000, "boot_resend": 100, "stage": 1420, "view": 2060,
           "msg": 1300, "keys": 407, "sound": 1250}
 
 def get(name): return SCENARIOS[name]
