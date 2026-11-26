@@ -1,1 +1,61 @@
 /* gfx2 globals: symbol = address; (original layout) */
+
+/* core's (to move to ram_core.ld once client.h has them) */
+gState_030014F0 = 0x030014F0;
+gRecord_030046C0 = 0x030046C0;
+gMsgEnable_03002560 = 0x03002560;
+gKeysNew_03002564 = 0x03002564;
+gMsgText_030025A0 = 0x030025A0;
+gGimmickFlags_03003898 = 0x03003898;
+gGimmickFlags_03001424 = 0x03001424;
+
+/* shared with fn_02029344 */
+gGimmickPos_03002EA0 = 0x03002EA0;
+gGimmickKind_03001430 = 0x03001430;
+
+/* BG */
+gBgMap_02031000 = 0x02031000;
+gFont_02038000 = 0x02038000;
+gBgASpl_0203C000 = 0x0203C000;
+gBgMap_0203E000 = 0x0203E000;
+gHudMap_03003CA0 = 0x03003CA0;
+
+/* data tables in the image */
+gGimmickCountMask_0202FD5C = 0x0202FD5C;
+gGimmickCountShift_0202FD7C = 0x0202FD7C;
+gGimmickCountTileA_0202FD84 = 0x0202FD84;
+gGimmickCountTileB_0202FDA4 = 0x0202FDA4;
+gItemIcons_0202FDC4 = 0x0202FDC4;
+gItemIconCells_0202FE34 = 0x0202FE34;
+gMsgSounds_0202FE38 = 0x0202FE38;
+
+/* message renderer */
+gMsgSpeed_03005B50 = 0x03005B50;
+gMsgDstTop_03005B54 = 0x03005B54;
+gMsgChoice_03005B58 = 0x03005B58;
+gMsgPageState_03005B5C = 0x03005B5C;
+gMsgCell_03005B60 = 0x03005B60;
+gMsgPos_03005B64 = 0x03005B64;
+gMsgBuf_03005B70 = 0x03005B70;
+gMsgDone_03005B90 = 0x03005B90;
+gMsgBuf_03005BA0 = 0x03005BA0;
+gMsgSavedColor_03005BC0 = 0x03005BC0;
+gMsgWait_03005BC4 = 0x03005BC4;
+gMsgFast_03005BC8 = 0x03005BC8;
+gGlyphTop_03005BD0 = 0x03005BD0;
+gMsgLines_03005BF0 = 0x03005BF0;
+gGlyphBottom_03005C00 = 0x03005C00;
+gMsgSteps_03005C20 = 0x03005C20;
+gMsgChoicePos_03005C28 = 0x03005C28;
+gMsgOpened_03005C30 = 0x03005C30;
+gMsgColor_03005C34 = 0x03005C34;
+gMsgDstBottom_03005C38 = 0x03005C38;
+
+/* Yaz0 stream */
+gYazOut_03005C3C = 0x03005C3C;
+gYazMask_03005C40 = 0x03005C40;
+gYazDst_03005C44 = 0x03005C44;
+gYazIn_03005C48 = 0x03005C48;
+gYazSrc_03005C4C = 0x03005C4C;
+gYazCode_03005C50 = 0x03005C50;
+gYazOutSize_03005C54 = 0x03005C54;
