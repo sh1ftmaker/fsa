@@ -214,11 +214,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["run", "compare", "cover"])
     ap.add_argument("scenario")
-    ap.add_argument("--frames", type=int, default=120)
+    ap.add_argument("--frames", type=int, help="default: the scenario's FRAMES entry (scenarios.py)")
     ap.add_argument("--build", default="orig")
     ap.add_argument("--only")
     args = ap.parse_args()
     sys.path.insert(0, HERE)
+    import scenarios
+    if args.frames is None: args.frames = scenarios.FRAMES.get(args.scenario, 120)
     if args.mode == "cover":
         r = run("orig", args.scenario, args.frames, cover=True)
         cov = r["cover"]
