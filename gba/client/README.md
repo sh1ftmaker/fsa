@@ -164,12 +164,13 @@ where their scenarios run them; the sound driver has its own checks (tools/sound
 
 ### Per-function status
 
-Of the 158 live functions, 141 are C; the other 17 stay the original: crt0_start,
+Of the 158 live functions, 142 are C (fn_0202F374, a byte-wise clear the sound driver
+calls, is in src/lib.c: verified, sound, 92 %); the other 16 stay the original: crt0_start,
 intr_main (ARM, runs from its IWRAM copy), the SWI wrappers CpuFastSet, CpuSet,
 LZ77UnCompVram, RegisterRamReset, libgcc (__divsi3, __modsi3, __udivsi3, __umodsi3,
-__div0, _call_via_r0/r1/r2/r7, fn_0202F374) and newlib memcpy.
+__div0, _call_via_r0/r1/r2/r7; C code uses the toolchain's libgcc) and newlib memcpy.
 
-- **Verified (119)**: run by a scenario that compares identical, 60 % or more of the
+- **Verified (120 with fn_0202F374)**: run by a scenario that compares identical, 60 % or more of the
   halfwords.
 - **Covered only partly (15)**, best % of halfwords in an identical scenario: AgbMain 57,
   fn_02025A8C 54, fn_02025F0C 57, fn_02027830 31 (window wipe),
