@@ -43,6 +43,8 @@ OFFS(SndPlayer, hookFlag, 0x44);
 /* the program's own libgcc division routines (the build must not pull in libgcc's: it would
  * clash with the originals at 0x0202F0D4 / 0x0202F23C) */
 extern s32 fn_0202F0D4(s32 n, s32 d);
+/* libgcc's __divsi3 at 0x0202F0D4 is not in symbols.txt; give it a Thumb symbol of its own */
+__asm__(".global fn_0202F0D4\n\t.thumb_set fn_0202F0D4, 0x0202F0D4");
 #define sdiv(n, d) fn_0202F0D4((s32)(n), (s32)(d))
 extern u32 __udivsi3(u32 n, u32 d);
 
@@ -231,7 +233,7 @@ void fn_0202D07C(u16 id)
             gSfxRepeat_0300001C[ch] = 0;
         }
     }
-    if (ch == 3) {
+    if (id == 3) {                  /* sfx 3 is rate limited: at most 3 more within 0x46 frames */
         if (gSfxF21_03000021 == 1) {
             if (gSfxF22_03000022 <= 0x45) {
                 if (gSfxF23_03000023 <= 2)
@@ -429,6 +431,10 @@ u32 fn_0202D488(SndChan *c, u32 wide)
     fn_0202D418(c);
     if (!done)
         return 8;
+    /* FIXME(original bug): a wave channel released after its track ended (state 2) still has
+     * track == 0 here, so these reads go to the BIOS area. The result is open-bus garbage
+     * that depends on the code being executed, so the release fade of such a channel cannot
+     * be reproduced bit for bit (verified: only this case differs). */
     if (wide)
         v <<= 1;
     v <<= 15;
@@ -905,6 +911,25 @@ void fn_0202DFB0(SndTrack *t)
         t->player = 0;
     }
 }
+
+/* Track byte code (read by fn_0202DFC8; times are in 150ths of a tick, a note or wait of
+ * length n lasts n ticks at the default tempo 150, one tick per V-blank):
+ *   00-5F          note: key, with the previous length and velocity
+ *   60-BF          note: key = op - 0x60, then length (varlen), velocity
+ *   C0 / C1 n      wait the previous / a new length
+ *   C2 n  C3 n  C4 n   instrument sub-index / pan (0x40 = centre) / channel priority
+ *   C5 / C6        mono (all notes reuse one channel) / poly
+ *   C7 n           program (instrument bank) number
+ *   C8 / C9        notes also wait their own length / do not (default: C8 for sfx, C9 for songs)
+ *   CA n           call the command hook (0x0300004C) with n
+ *   D0-DF k r [d]  glide to key k (rate r, bit 0: delay d follows, bit 1 up, bit 2 keep)
+ *   E0 n  E1 n  E2 n  E3 n   track volume / pitch bend / bend range / byte +0x4C
+ *   E4 varlen      tempo (per player)
+ *   E5 n  E6 n  E7 n  LFO delay / speed / depth
+ *   E8             glide off          E9 n  transpose          EA n  player volume
+ *   F0 lo hi       jump               F4 lo hi  call (3 deep)   F8 i lo hi  start track i
+ *   FF             return, or end of the track
+ * Offsets are relative to the song data. */
 
 /* the sequencer: run track `t` for one tick. Returns 0 while it goes on, 1 if the track is
  * empty, 2 after its end command. */
