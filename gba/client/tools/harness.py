@@ -204,54 +204,75 @@ def snapshot(g):
     s["IO"] = io
     return s
 
-# The exchange (and the snapshot before it) comes after the V-blank handler, so the work on
-# a record has the most time before the next V-blank: work that a V-blank interrupts reads
-# V-blank counters (the spin angle, ...) at a point that depends on the build's speed.
-EXCHANGE_LINE = int(os.environ.get("GBA_EXCHANGE_LINE", 172))
+# The GameCube's exchange comes when the program waits for a record, after the V-blank
+# handler: from line EXCHANGE_LINE on, the GBA runs until it is in its wait loop (by line
+# WAIT_LIMIT). So no serial IRQ lands in the middle of other work (the V-blank handler's
+# sound driver, say), where the build's speed would decide what it sees, and the work on a
+# record has the most time before the next V-blank. The snapshot is taken there too.
+EXCHANGE_LINE = 162
+WAIT_LIMIT = 226
+C_GRACE = 100
 WAIT_LOOP = (0x02026D10, 0x02026D26)    # the original main loop waiting for a record
-PROBE = 2048                            # cycles watched for it before an exchange
+
+def wait_loop(build):
+    if build == "orig": return WAIT_LOOP
+    out = os.environ.get("GBA_C_OUT") or os.path.join(GB, "c")
+    a, e = open(os.path.join(out, "wait.txt")).read().split()
+    return int(a, 16), int(e, 16)
 
 def run(build, scen, frames, port=0, cover=False, schedule=None):
     """schedule: the frames the original was busy in (a run of the original returns it as
-    res["busy"]); the C build gets its records at the same frames"""
+    res["busy"]); the C build gets its records at the same frames, and res["late"] lists
+    the frames where it was not waiting when the original was (a real difference)"""
     import scenarios
     g = start(build, port)
     if cover: g.cover = bytearray((MAIN_END - MAIN_BASE) // 2)
+    lo, hi = wait_loop(build)
     log = []
     gc = GameCube(g, log)
     # line up with a frame boundary of the GBA's own video timing
     # (VCOUNT 0: mGBA's frames do not start at multiples of FRAME cycles)
     while g.vcount() != 227: g.run(64)
     while g.vcount() != 0: g.run(8)
-    res = {"frames": [], "keys": [], "log": log, "handshake": None, "busy": set()}
+    res = {"frames": [], "keys": [], "log": log, "handshake": None, "busy": set(), "late": [], "straddle": set(), "idle_at": []}
     script = scenarios.get(scen)
     state = {}
     last_key = None
+    base = g.cycles()
     for f in range(frames):
-        t0 = g.cycles()
-        g.run(EXCHANGE_LINE * 1232)
-        # the state the previous frame left: the program waits for the next record here
-        # (snapshots mid-frame would catch either build half-way through its work)
+        t0 = base + f * FRAME                  # a fixed clock: run() overshoots a little
+        # work that a V-blank interrupts reads V-blank counters (the spin angle, ...) at a
+        # point that depends on the build's speed: note where the original's last record's
+        # work is still going on just before this frame's V-blank (either build's: the two
+        # snapshots after it are not compared)
+        g.run(t0 + 159 * 1232 - g.cycles())
+        if f - 1 > HS_FRAME and not lo <= g.pc() <= hi: res["straddle"].add(f - 1)
+        g.run(t0 + EXCHANGE_LINE * 1232 - g.cycles())
+        idle = False
+        # the C build may take longer where the original waits in time: up to C_GRACE
+        # lines into the next frame (still clear of its V-blank)
+        limit = WAIT_LIMIT if schedule is None or f in schedule else 228 + C_GRACE
+        while g.cycles() - t0 < limit * 1232:
+            if lo <= g.pc() <= hi: idle = True; break
+            g.run(32)
+        res["idle_at"].append((g.cycles() - t0) // 1232)
         res["frames"].append(snapshot(g))
         if f == HS_FRAME:
             res["handshake"] = handshake(gc, port)
         elif f > HS_FRAME and not res["handshake"]:
-            # A record the program has no time for (it is still working on the last one, a
-            # frame of heavy BG or sprite work) would be dropped, and where that happens
-            # depends on each build's speed: the GameCube waits a frame instead. Busy =
-            # the original's main loop is not back in its wait loop within PROBE cycles.
-            idle = False
-            for _ in range(PROBE // 32):
-                if WAIT_LOOP[0] <= g.pc() <= WAIT_LOOP[1]: idle = True
-                g.run(32)
-            if schedule is not None: idle = f not in schedule
+            # a record the program has no time for (it is still working on the last one: a
+            # frame of heavy BG or sprite work) would be dropped, and where depends on the
+            # build's speed: the GameCube waits a frame instead
+            if schedule is not None:
+                if f not in schedule and not idle: res["late"].append(f)
+                idle = f not in schedule
             if not idle:
                 res["busy"].add(f); res["keys"].append(None)
             else:
                 words, keys = script(f - HS_FRAME - 1 - len(res["busy"]), state, last_key)
                 g.keys(keys)
                 if words is not None:
-                    last_key = res["keys"].append(frame_exchange(gc, words)) or res["keys"][-1]
+                    res["keys"].append(frame_exchange(gc, words)); last_key = res["keys"][-1]
                 else:
                     res["keys"].append(None)
         g.run(t0 + FRAME - g.cycles())
@@ -275,8 +296,10 @@ def main():
     ap.add_argument("--build", default="orig")
     ap.add_argument("--only")
     ap.add_argument("--all", action="store_true", help="list every differing frame (first byte of each)")
-    ap.add_argument("--from", dest="start", type=int, default=0,
-                    help="compare from this frame on (e.g. past an init that ends at a different time)")
+    # init's first pass over the empty record bakes in the V-blank count at its end, which
+    # depends on init's speed (fn_020264C0's VRAM clear): frames 0-6 show it
+    ap.add_argument("--from", dest="start", type=int, default=7,
+                    help="compare from this frame on (default 7: past init's timing)")
     args = ap.parse_args()
     sys.path.insert(0, HERE)
     import scenarios
@@ -305,12 +328,20 @@ def main():
     subprocess.run(cmd, check=True)
     a = run("orig", args.scenario, args.frames)
     b = run("c", args.scenario, args.frames, schedule=a["busy"])
+    bad = False
+    if b["late"]:
+        print(f"{args.scenario}: the C build was still busy where the original waited for a record, "
+              f"frames {b['late'][:10]}"); bad = True
+        if not args.all: sys.exit(1)
     if a["handshake"] != b["handshake"]:
         print(f"{args.scenario}: handshake differs: {a['handshake']} vs {b['handshake']}"); sys.exit(1)
-    bad = False
+    cut, skip = a["straddle"] | b["straddle"], 0
     for f, (x, y) in enumerate(zip(a["frames"], b["frames"])):
         # a snapshot of the original mid-work (busy) catches either build half-way through
+        # and the two snapshots (two OAM buffers) after a frame whose work a V-blank cut
+        if f - 1 in cut: skip = 2               # the next two records' snapshots
         if f < args.start or f in a["busy"]: continue
+        if skip: skip -= 1; continue
         d = first_diff(x, y)
         k0 = HS_FRAME + 1
         kx = a["keys"][f - k0] if k0 <= f < len(a["keys"]) + k0 else None
@@ -325,7 +356,8 @@ def main():
         print(f"{args.scenario}: link words differ at #{i}: {a['log'][i]} vs {b['log'][i]}"); sys.exit(1)
     print(f"{args.scenario}: identical over {args.frames} frames "
           f"({len(a['log'])} link words, handshake {a['handshake'] or 'ok'}, "
-          f"{len(a['busy'])} busy frames not compared{f', from frame {args.start}' if args.start else ''})")
+          f"from frame {args.start}; not compared: {len(a['busy'])} busy frames, "
+          f"{len(a['straddle'] | b['straddle'])} frames whose work a V-blank cut in either build)")
 
 if __name__ == "__main__":
     main()

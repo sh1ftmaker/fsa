@@ -175,6 +175,14 @@ ASSERT(SIZEOF(.data) == 0 && SIZEOF(.bss) == 0, "the C must not have .data/.bss:
             struct.pack_into("<I", img, off, old2new[v & ~1] | 1); nptr += 1
             ptrs.append(BASE + off)
     open(os.path.join(OUT, "ptrs.txt"), "w").write("".join(f"{a:08X}\n" for a in ptrs))
+    # where the program waits for a record (harness.py exchanges only then)
+    wait = (0x02026D10, 0x02026D26)
+    if "fn_02026890" in swap:
+        for line in run([BIN + "nm", "-S", elf]).splitlines():
+            p = line.split()
+            if len(p) == 4 and p[3].startswith("wait_for_record"):
+                wait = (int(p[0], 16) & ~1, (int(p[0], 16) & ~1) + int(p[1], 16) - 2)
+    open(os.path.join(OUT, "wait.txt"), "w").write(f"{wait[0]:08X} {wait[1]:08X}\n")
     open(os.path.join(OUT, "client_main_patched.bin"), "wb").write(img)
     size = os.path.getsize(os.path.join(OUT, "code.bin"))
     print(f"{len(swap)} C functions swapped in ({len(defined)} defined); {nbl} calls, {nptr} pointers "

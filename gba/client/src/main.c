@@ -369,6 +369,16 @@ void fn_02026D40(void)
     gKeys_03001740 = keys;
 }
 
+/* Its own function so that tools/harness.py can tell when the C build waits (build.py
+ * writes its address range; the original's loop is 0x02026D10-0x02026D24). */
+static __attribute__((noinline)) void wait_for_record(void)
+{
+    while (!gRecordReady_03002F20) {
+        if (LINK.timedOut == 1)
+            fn_02025DB0();
+    }
+}
+
 void fn_02026890(void)
 {
     struct Record_030046C0 *r = &gRecord_030046C0;
@@ -505,10 +515,7 @@ void fn_02026890(void)
             s->frameDone = 1;
         }
 
-        while (!gRecordReady_03002F20) {
-            if (LINK.timedOut == 1)
-                fn_02025DB0();
-        }
+        wait_for_record();
         gRecordReady_03002F20 = 0;
         fn_02025F34();
     }
