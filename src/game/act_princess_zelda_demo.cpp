@@ -1458,7 +1458,7 @@ void PrincessZeldaDemo_8049D208::flyToGoal() {
     field_0x268 += 0.04f;
     moveToward_801CD950(&field_0x26c, 2.0f, 0.05f);
     s16 angle = (s32)(JMath::atanTable_.atan2_(field_0x27c.x - mPos.x, field_0x27c.y - mPos.y) *
-                      (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
+                      10430.378f);
     mVel_0x3c.x = field_0x26c * JMath::sincosTable_.sinShort(angle);
     mVel_0x3c.y = field_0x26c * JMath::sincosTable_.cosShort(angle);
     s32 doneX = moveToward_801CD950(&mPos.x, field_0x27c.x, mVel_0x3c.x);
