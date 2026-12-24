@@ -181,32 +181,32 @@ void OpeningNarration_8049E500::fn_80128728(int state) {
         fn_80119DD0()->setField_0x1(0);
         JGeometry::TVec3f pos;
         setCenter(pos, getGameView_802D6A9C()->mVisibleBox);
-        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33C, 1, 2, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33D, 1, 2, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(getField_0x4(), &pos, 0x33C, 1, 2, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(getField_0x4(), &pos, 0x33D, 1, 2, NULL, NULL, true, 1.0f);
         break;
     }
     case 5: {
         JUTVideo* video = JUTVideo::getManager();
         s32 height = video->getEfbHeight();
         s32 width = video->getFbWidth();
-        JGeometry::TVec3f pos(0.5f * width, 0.5f * height - 40.0f, 0.0f);
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        if (fn_8038BD08(0, 0x231, mLayer_0x4, pos, 0x62)) {
+        JGeometry::TVec3f pos(width / 2.0f, height / 2.0f - 40.0f, 0.0f);
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        if (fn_8038BD08(0, 0x231, getField_0x4(), pos, 0x62)) {
             fn_8011921C()->fn_80118454();
         }
         break;
     }
     case 6:
         gAudioMgr_8053AF80->startBgm_80458FF0(0x100001D, false, 0);
-        getActorManager_801F856C()->spawnActor_801F9484('SEV2', mLayer_0x4, &mPos, 0x2000, -1, -1);
+        getActorManager_801F856C()->spawnActor_801F9484('SEV2', getField_0x4(), &mPos, 0x2000, -1, -1);
         break;
     case 7: {
         JUTVideo* video = JUTVideo::getManager();
         s32 height = video->getEfbHeight();
         s32 width = video->getFbWidth();
-        JGeometry::TVec3f pos(0.5f * width, 0.5f * height - 40.0f, 0.0f);
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        if (fn_8038BD08(0, 0x23C, mLayer_0x4, pos, 0x62)) {
+        JGeometry::TVec3f pos(width / 2.0f, height / 2.0f - 40.0f, 0.0f);
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        if (fn_8038BD08(0, 0x23C, getField_0x4(), pos, 0x62)) {
             fn_8011921C()->fn_80118454();
         }
         break;

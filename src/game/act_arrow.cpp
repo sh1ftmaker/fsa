@@ -487,7 +487,7 @@ void ArrowPlayer_804A05E0::update() {
                 }
             }
         } else {
-            field_0x268 = lbl_804A0560[mDir_0x98 * 8 + field_0x258];
+            field_0x268 = lbl_804A0560[(mDir_0x98 << 3) + field_0x258];
         }
     }
 }

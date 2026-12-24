@@ -269,7 +269,7 @@ void Poe_8049F330::update() {
             dir = 1;
         }
         field_0x238[3] = lbl_8049F2F8[field_0x238[8]];
-        field_0x25c = lbl_8049F2B8[dir * 8 + field_0x238[8]];
+        field_0x25c = lbl_8049F2B8[(dir << 3) + field_0x238[8]];
         field_0x238[8]++;
         field_0x238[8] &= 7;
     }
