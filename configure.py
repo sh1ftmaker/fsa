@@ -1296,7 +1296,7 @@ config.libs = [
         Object(NonMatching, "game/sword_hit_box_8021693C.cpp"),
         Object(NonMatching, "game/wander_turn_timer_80217374.cpp"),
         Object(NonMatching, "game/vaati_emitters_8021775C.cpp"),
-        Object(NonMatching, "game/tu_8021827C.cpp"),
+        Object(Matching, "game/tu_8021827C.cpp"),
         Object(Matching, "game/bomb_drop_timer_802188B0.cpp"),
         Object(NonMatching, "game/act_kaepora_gaebora.cpp"),
         Object(NonMatching, "game/head_sway_8021A570.cpp"),
