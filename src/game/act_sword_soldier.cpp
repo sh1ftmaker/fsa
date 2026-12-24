@@ -854,7 +854,7 @@ void SwordSoldier_8049FCA0::update() {
         break;
 
     case 1:
-        if (moved && field_0x244 == 0 && (!fn_80154624(getLayer_8015461C()) || moveOut.x != 0.0f)) {
+        if (moved && field_0x244 == 0 && (!fn_80154624(getLayer_8015461C()) || moveOut.x)) {
             zeroVec_801546BC(&mVel_0x3c);
             zeroVec_801546BC(&field_0x2ac);
             field_0x238 = 8;

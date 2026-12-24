@@ -55,7 +55,6 @@ MagicCircleGenerator_804A9FB0::~MagicCircleGenerator_804A9FB0() {
     }
 }
 
-// FIXME: regalloc-only (r28-r31 permuted).
 void MagicCircleGenerator_804A9FB0::update() {
     u32 param;
     s32 layer;
@@ -291,7 +290,7 @@ bool MagicCircleGenerator_804A9FB0::fn_802E7DB8() {
             continue;
         }
         JGeometry::TVec3f pos = key->mPos;
-        if (pos.z != 0.0f) {
+        if (pos.z) {
             continue;
         }
         JGeometry::TBox2<f32> keyBox;

@@ -485,7 +485,7 @@ void ChainChomp_804A18E0::update() {
         }
         if (mPos.z <= 0.0f) {
             mPos.z = 0.0f;
-            if ((mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f) && field_0x23c == 0) {
+            if ((mVel_0x3c.x || mVel_0x3c.y) && field_0x23c == 0) {
                 if (field_0x230 == 7) {
                     mVel_0x3c.z = 3.0f;
                 } else {
@@ -494,13 +494,13 @@ void ChainChomp_804A18E0::update() {
                 }
             }
         }
-        if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f)) {
+        if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x || mVel_0x3c.y)) {
             field_0x30c[9].x = mPos.x;
             field_0x30c[9].y = mPos.y;
         }
         field_0x30c[9].z = mPos.z;
         for (int i = 1; i < 9; i++) {
-            if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f)) {
+            if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x || mVel_0x3c.y)) {
                 field_0x30c[i].x = field_0x30c[i + 1].x;
                 field_0x30c[i].y = field_0x30c[i + 1].y;
             }

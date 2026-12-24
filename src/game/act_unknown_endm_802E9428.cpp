@@ -526,7 +526,7 @@ void UnknownENDM_804AA0FC::fn_802E94F4() {
             field_0x250.x = 0.1f * (field_0x244.x - field_0x250.x) + field_0x250.x;
             field_0x250.y = 0.1f * (field_0x244.y - field_0x250.y) + field_0x250.y;
         } else {
-            s32 angle = (s32)(JMath::atanTable_.atan2_(field_0x244.y - field_0x250.y, field_0x244.x - field_0x250.x) * 10430.378f);
+            s32 angle = (s32)(JMath::atanTable_.atan2_(field_0x244.y - field_0x250.y, field_0x244.x - field_0x250.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
             field_0x250.x = 2.5f * JMath::sincosTable_.cosShort(angle) + field_0x250.x;
             field_0x250.y = 2.5f * JMath::sincosTable_.sinShort(angle) + field_0x250.y;
         }

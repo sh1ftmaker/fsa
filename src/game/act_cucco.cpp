@@ -125,7 +125,7 @@ void Cucco_804AB8C0::init() {
             GameView_804A9950* view = getGameView_802D6A9C();
             f32 midX = 0.5f * (view->mVisibleBox.i.x - view->mVisibleBox.f.x) + view->mVisibleBox.f.x;
             f32 midY = 0.5f * (view->mVisibleBox.i.y - view->mVisibleBox.f.y) + view->mVisibleBox.f.y;
-            angle = (s32)(JMath::atanTable_.atan2_(midX - mPos.x, midY - mPos.y) * 10430.378f);
+            angle = (s32)(JMath::atanTable_.atan2_(midX - mPos.x, midY - mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         }
         field_0x2b8.x = 3.0f * JMath::sincosTable_.sinShort(angle);
         field_0x2b8.y = 3.0f * JMath::sincosTable_.cosShort(angle);
@@ -1072,13 +1072,13 @@ void Cucco_804AB8C0::update() {
                     {
                         outDir = -1;
                     } else {
-                        field_0x29e = (s32)(JMath::atanTable_.atan2_(-mPos.x, -mPos.y) * 10430.378f);
+                        field_0x29e = (s32)(JMath::atanTable_.atan2_(-mPos.x, -mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                         outDir = -1;
                         outDist = 10000.0f;
                     }
                 }
             } else {
-                field_0x29e = (s32)(JMath::atanTable_.atan2_(-mPos.x, -mPos.y) * 10430.378f);
+                field_0x29e = (s32)(JMath::atanTable_.atan2_(-mPos.x, -mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 outDir = -1;
                 outDist = 10000.0f;
             }
@@ -1101,7 +1101,7 @@ void Cucco_804AB8C0::update() {
                 {
                     outDir = -1;
                 } else {
-                    field_0x29e = (s32)(JMath::atanTable_.atan2_(-mPos.x, -mPos.y) * 10430.378f);
+                    field_0x29e = (s32)(JMath::atanTable_.atan2_(-mPos.x, -mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     outDir = -1;
                     outDist = 10000.0f;
                 }
@@ -1233,7 +1233,7 @@ void Cucco_804AB8C0::update() {
                 f32 dx = mPos.x - getPlayerPos_8023E724(field_0x25c)->x;
                 f32 dy = mPos.y - getPlayerPos_8023E724(field_0x25c)->y;
                 outDist = sqrtf_80154378(dx * dx + dy * dy);
-                field_0x29e = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * 10430.378f);
+                field_0x29e = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 outPlayer = field_0x25c;
                 outDir = angleToDir_801F681C((u16)field_0x29e);
             } else {
@@ -1241,7 +1241,7 @@ void Cucco_804AB8C0::update() {
             }
             field_0x238 = (s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 2;
             if (outPlayer != field_0x25c) {
-                field_0x29e = (s32)(JMath::atanTable_.atan2_(-mPos.x, -mPos.y) * 10430.378f);
+                field_0x29e = (s32)(JMath::atanTable_.atan2_(-mPos.x, -mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 outDir = 1;
                 outDist = 10000.0f;
             }

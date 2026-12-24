@@ -568,7 +568,7 @@ void SmallKey_804A8CD8::fn_802C3AE4() {
     }
     JGeometry::TVec3f wall(0.0f, 0.0f, 0.0f);
     sweepMapBox_801F2618(&wall, false);
-    if (wall.y != 0.0f && wall.x != 0.0f) {
+    if (wall.y && wall.x) {
         mPos.y = (u32)((s32)mPos.y & ~0xF);
         if (wall.y < 0.0f) {
             mPos.y += 10.0f;

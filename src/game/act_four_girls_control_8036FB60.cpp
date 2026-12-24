@@ -290,7 +290,7 @@ void FourGirlsControl_804AE4B0::fn_80371A2C() {
                     nearest[i] = dist;
                     u16 angle = (s32)(JMath::atanTable_.atan2_(field_0x264[j].y - field_0x294[i].y,
                                                               field_0x264[j].x - field_0x294[i].x) *
-                                      10430.378f);
+                                      (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     s32 sprite;
                     s32 dir;
                     if (angle >= 0x2000 && angle < 0x6000) {
@@ -731,7 +731,6 @@ void FourGirlsControl_804AE4B0::guidePlayer_80370764() {
     }
 }
 
-// FIXME: 99.96 %, reloc-name; behaviour clean.
 s32 FourGirlsControl_804AE4B0::fn_80370200() {
     s32 i;
     s32 idx = field_0x39c;

@@ -523,7 +523,7 @@ void Hinox_8049F9B4::update() {
                         if (gemSerial >= 0) {
                             ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(gemSerial);
                             if (gem != NULL) {
-                                if (field_0x27c == 0.0f && field_0x280 == 0.0f) {
+                                if (!field_0x27c && !field_0x280) {
                                     vel.x *= JMath::sincosTable_.sinShort(dropAngle);
                                     vel.y *= JMath::sincosTable_.cosShort(dropAngle);
                                 } else {

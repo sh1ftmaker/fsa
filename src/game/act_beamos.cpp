@@ -113,8 +113,10 @@ void Beamos_804A40E0::fn_801BE6C4(s32 state) {
 }
 #pragma auto_inline reset
 
-// FIXME(shotgun): 99.05 %, regalloc-only; behaviour clean.
 void Beamos_804A40E0::updateState_0x90(u8 mapHit) {
+    s16 heading;
+    s32 i;
+    s32 target;
     if (mFlags & 0x2000) {
         s32 sw = field_0x2b0;
         if (sw != 0 && getGameView_802D6A9C()->isScreenFlagSet_802D800C(sw)) {
@@ -143,16 +145,16 @@ void Beamos_804A40E0::updateState_0x90(u8 mapHit) {
             }
             field_0x2a8 += 0x100;
             if (mStateTimer >= 30) {
-                s32 target = -1;
+                target = -1;
                 const JMath::TSinCosTable<11, f32>& sincos = JMath::sincosTable_;
-                s16 heading = (s32)(JMath::atanTable_.atan2_(10.0f * sincos.sinShort(field_0x2a8),
+                heading = (s32)(JMath::atanTable_.atan2_(10.0f * sincos.sinShort(field_0x2a8),
                                                              6.0f * sincos.cosShort(field_0x2a8)) *
-                                    10430.378f);
-                for (s32 i = 0; i < 4; i++) {
+                                    (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
+                for (i = 0; i < 4; i++) {
                     if (fn_801D08B4(i, &mPos, 16.0f * field_0x2ac)) {
                         f32 dy = getPlayerPos_8023E724(i)->y - (-15.0f + mPos.y);
                         f32 dx = getPlayerPos_8023E724(i)->x - mPos.x;
-                        s32 angle = (s32)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f);
+                        s32 angle = (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                         if (0.000030517578f * JMAAbs((s16)(heading - angle)) <= 0.02f) {
                             target = i;
                             break;

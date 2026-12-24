@@ -351,7 +351,7 @@ bool OBJLift_804ACA00::fn_80351020(s32 player) {
         fn_8022E088(player, i, &v);
         v -= mPos;
         v.z = 0.0f;
-        s32 angle = (s32)(JMath::atanTable_.atan2_(v.y, v.x) * 10430.378f);
+        s32 angle = (s32)(JMath::atanTable_.atan2_(v.y, v.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         f32 dist = JGeometry::TUtil<f32>::sqrt(v.x * v.x + v.y * v.y);
         v.z = 0.0f;
         v.x = dist * JMath::sincosTable_.cosShort(angle);

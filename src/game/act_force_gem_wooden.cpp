@@ -194,7 +194,7 @@ void WoodenForceGem_804AB1F0::draw() {
     PSMTXIdentity(mtxB);
     setRotScaleMtx(mtxB, JGeometry::TVec3f(0.0f, field_0x23c, 0.0f), field_0x240);
     params.mMtx = mtxB;
-    if (mPos.z != 0.0f) {
+    if (mPos.z) {
         params.field_0x1c = 1;
     }
     if (field_0x258 == 4 || field_0x258 == 5) {

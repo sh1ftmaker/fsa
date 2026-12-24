@@ -96,10 +96,10 @@ void DroppedItem_804A8C80::init() {
 
         JGeometry::TVec3f hit;
         if (sweepMapBox_801F2618(&hit, false)) {
-            if (hit.x != 0.0f) {
+            if (hit.x) {
                 mVel_0x3c.x *= -1.0f;
             }
-            if (hit.y != 0.0f) {
+            if (hit.y) {
                 mVel_0x3c.y *= -1.0f;
             }
         }
@@ -184,10 +184,10 @@ void DroppedItem_804A8C80::update() {
                 mVel_0x3c.z -= 0.3f;
                 JGeometry::TVec3f hit(0.0f, 0.0f, 0.0f);
                 if (sweepMapBox_801F2618(&hit, false)) {
-                    if (hit.x != 0.0f) {
+                    if (hit.x) {
                         mVel_0x3c.x *= -1.0f;
                     }
-                    if (hit.y != 0.0f) {
+                    if (hit.y) {
                         mVel_0x3c.y *= -1.0f;
                     }
                 }

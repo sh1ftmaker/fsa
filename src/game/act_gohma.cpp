@@ -304,7 +304,7 @@ void Gohma_804A307C::fn_801AB6A8() {
             u8 flag = 0;
             if (!viewLayerFlag(mLayer_0x4)) {
                 flag = 1;
-            } else if (vec.y != 0.0f) {
+            } else if (vec.y) {
                 if ((vec.x > 0.0f && mVel_0x3c.x < 0.0f) || (vec.x < 0.0f && mVel_0x3c.x > 0.0f)) {
                     flag = 1;
                 }

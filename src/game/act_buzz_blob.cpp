@@ -265,7 +265,7 @@ void BuzzBlob_8049F444::draw() {
         mtx[2][1] = 0.0f;
         mtx[2][2] = field_0x258.y;
         params.mMtx = mtx;
-        if (mPos.z != 0.0f) {
+        if (mPos.z) {
             params.field_0x30 = 0x11;
         }
         drawSprite_801F06F0("enemy_gc_sob.bin", lbl_8049F408[field_0x244] + 0x10, &params, 0, 1.0f, 1.0f);

@@ -969,7 +969,7 @@ void StoneArrghus_8049C718::vfunc_0x44() {
 // 10430.378f in front of vfunc_0x44's literals as in the original's .sdata2.
 // R2 pool helper (inlined at 3 call sites; one-statement body); was headingOf.
 s32 pool_8053C050(f32 x, f32 y) {
-    return (s32)(JMath::atanTable_.atan2_(x, y) * 10430.378f);
+    return (s32)(JMath::atanTable_.atan2_(x, y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
 }
 
 // FIXME(shotgun): 99.96 %, scheduling+regalloc; behaviour drift.

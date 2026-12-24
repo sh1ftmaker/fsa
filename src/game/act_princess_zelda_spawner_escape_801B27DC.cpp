@@ -234,7 +234,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
         }
         field_0x338 = 3.0f;
         field_0x334 = step.x;
-        if (step.x != 0.0f) {
+        if (step.x) {
             if (std::fabsf(mPos.x - mPrevPos.x) <= 0.7f) {
                 field_0x31c++;
                 if (field_0x31c > 10) {
