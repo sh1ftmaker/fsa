@@ -1138,7 +1138,7 @@ config.libs = [
         Object(Matching, "game/act_ice_floor_check_npc_monitor_8012F8AC.cpp"),
         Object(Matching, "game/act_keeps_escorted_girl_from_going_8012FBCC.cpp"),
         Object(Matching, "game/tu_8012FF9C.cpp"),
-        Object(NonMatching, "game/act_malon_and_talon_controller_80130310.cpp"),
+        Object(Matching, "game/act_malon_and_talon_controller_80130310.cpp"),
         Object(NonMatching, "game/act_warp_cannon.cpp"),
         Object(Matching, "game/escort_actor_list_80131D98.cpp"),
         Object(NonMatching, "game/act_great_fairy_spfr.cpp"),
