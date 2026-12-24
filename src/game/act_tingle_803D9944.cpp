@@ -129,10 +129,10 @@ void Tingle_804B0478::update() {
             box.i.y += mPos.y;
             box.f.x += mPos.x;
             box.f.y += mPos.y;
-            fn_8022FEB8(&box, mLayer_0x4, mSerial, false, false);
+            fn_8022FEB8(&box, getField_0x4(), mSerial, false, false);
             field_0x244 = fn_8022FD8C(mSerial);
             if (field_0x244 >= 0) {
-                if (fn_8038BD08(field_0x244, 0x406, mLayer_0x4, pos, 0x28)) {
+                if (fn_8038BD08(field_0x244, 0x406, getField_0x4(), pos, 0x28)) {
                     mState = 2;
                 }
             }
@@ -288,6 +288,7 @@ void Tingle_804B0478::update() {
 
 // FIXME(shotgun): 93.86 %, scheduling+regalloc; behaviour clean.
 void Tingle_804B0478::draw() {
+    int i;
     if (field_0x248 != 0) {
         return;
     }
@@ -299,7 +300,7 @@ void Tingle_804B0478::draw() {
         f32 x = mPos.x;
         f32 y = mPos.y;
         f32 z = mPos.z;
-        for (int i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (getPlayerLayer_8023DE58(i) >= 8) {
                 s32 id = base + field_0x24c;
                 mPos.x = field_0x260[i].x;

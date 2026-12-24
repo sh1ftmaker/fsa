@@ -78,7 +78,7 @@ void ChiefSoldier_804A0B90::fn_801752D8() {
     s32 gone;
     s32 serial;
     s32 spawned;
-    if (mLayer_0x4 >= 8 && field_0x23c == 1 && lbl_80529DEC.mStage_0x118 == 6) {
+    if (getField_0x4() >= 8 && field_0x23c == 1 && lbl_80529DEC.mStage_0x118 == 6) {
         for (i = 0, gone = 0; i < 4; i++) {
             serial = field_0x2c0[i];
             if (serial < 0) {
@@ -98,10 +98,10 @@ void ChiefSoldier_804A0B90::fn_801752D8() {
             field_0x260 = 900;
         }
         if (field_0x260 == 0 && gone == 4) {
-            s32 layer = mLayer_0x4;
+            s32 layer = getField_0x4();
             if (layer == getPlayerLayer_8023DE58(0)) {
                 for (i = 0, spawned = 0; i < 4; i++) {
-                    field_0x2c0[i] = getActorManager_801F856C()->spawnActor_801F9484('KETH', mLayer_0x4, &mPos, 4, -1, -1);
+                    field_0x2c0[i] = getActorManager_801F856C()->spawnActor_801F9484('KETH', getField_0x4(), &mPos, 4, -1, -1);
                     serial = field_0x2c0[i];
                     if (serial >= 0) {
                         Keese_804A02B8* keese = static_cast<Keese_804A02B8*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
@@ -338,7 +338,6 @@ void ChiefSoldier_804A0B90::init() {
     }
 }
 
-// FIXME(shotgun): 86.70 %, missing/extra; behaviour drift.
 void ChiefSoldier_804A0B90::fn_801746DC() {
     if (field_0x29c != field_0x2a0) {
         field_0x2a0 = field_0x29c;
@@ -355,7 +354,7 @@ void ChiefSoldier_804A0B90::fn_801746DC() {
     case 0:
         if (field_0x240 == 0) {
             field_0x240 = lbl_804A0930[field_0x264];
-            field_0x280 = lbl_804A08E0[mDir_0x98 * 4 + field_0x264];
+            field_0x280 = lbl_804A08E0[(mDir_0x98 << 2) + field_0x264];
             field_0x264++;
             field_0x264 &= 3;
         }
@@ -363,7 +362,7 @@ void ChiefSoldier_804A0B90::fn_801746DC() {
     case 1:
         if (field_0x240 == 0) {
             field_0x240 = lbl_804A0940[field_0x264];
-            field_0x280 = lbl_804A0940[mDir_0x98 * 8 + field_0x264];
+            field_0x280 = lbl_804A0940[(mDir_0x98 << 3) + field_0x264];
             field_0x264++;
             field_0x264 &= 7;
             if (field_0x264 == 0) {
@@ -555,6 +554,7 @@ void ChiefSoldier_804A0B90::fn_80174220() {
 
 // FIXME: 99.59 %, missing/extra + reloc-name; behaviour near.
 void ChiefSoldier_804A0B90::update() {
+    s32 i;
     u16 angle = 0;
     s32 dir = 0;
     f32 dist = 0.0f;
@@ -584,7 +584,7 @@ void ChiefSoldier_804A0B90::update() {
         field_0x250 = 60;
     }
     if (field_0x230 != 8 && field_0x230 != 9 && mHitTimer_0xd8 == 0) {
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             s32 player = findOverlappingPlayer_801F285C(NULL, NULL, true, i);
             if (field_0x94 != 0) {
                 player = field_0x94 - 1;
@@ -693,7 +693,7 @@ void ChiefSoldier_804A0B90::update() {
                         }
                         field_0x238 = -1;
                         if (mLayer_0x4 >= 8 && field_0x23c == 1) {
-                            for (s32 i = 0; i < 4; i++) {
+                            for (i = 0; i < 4; i++) {
                                 s32 keese = field_0x2c0[i];
                                 if (keese >= 0) {
                                     ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(keese);

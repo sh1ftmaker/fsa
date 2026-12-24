@@ -10,7 +10,6 @@
 #include "std/math.h"
 
 // 0x80186D24.
-// FIXME(shotgun): 99.84 %, regalloc-only; behaviour clean.
 void ChainChomp_804A18E0::init() {
     mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
     mMapBox_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
@@ -28,7 +27,7 @@ void ChainChomp_804A18E0::init() {
     field_0x248 = 0;
     mDir_0x98 = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
     field_0x272 = dirToAngle_801F6874(mDir_0x98);
-    field_0x264 = mDir_0x98 * 2 + field_0x24c;
+    field_0x264 = (mDir_0x98 << 1) + field_0x24c;
     field_0x288[2] = 0.0f;
     field_0x288[1] = 0.0f;
     field_0x288[0] = 0.0f;
@@ -471,7 +470,7 @@ void ChainChomp_804A18E0::update() {
             if (mDir_0x98 == 3) {
                 field_0x24c = 0;
             }
-            field_0x264 = mDir_0x98 * 2 + field_0x24c;
+            field_0x264 = (mDir_0x98 << 1) + field_0x24c;
             field_0x24c++;
             field_0x24c &= 1;
             field_0x234 = 6;

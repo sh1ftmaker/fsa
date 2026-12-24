@@ -190,10 +190,10 @@ void Beamos_804A40E0::updateBehavior_0x9C(u8 mapHit) {
         field_0x2aa--;
     }
     JGeometry::TBox2f box(mPos.x - 8.0f, mPos.y - 8.0f, mPos.x + 8.0f, mPos.y + 8.0f);
-    fn_80239914(&box, mLayer_0x4, mSerial);
+    fn_80239914(&box, getField_0x4(), mSerial);
     if (field_0x2aa == 0) {
         listBox.set(mPos.x - 8.0f, mPos.y - 8.0f, mPos.x + 8.0f, mPos.y + 8.0f);
-        fn_8020D58C()->addBox(&listBox, mLayer_0x4, mSerial);
+        fn_8020D58C()->addBox(&listBox, getField_0x4(), mSerial);
     }
 }
 

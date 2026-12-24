@@ -27,7 +27,7 @@ void LiftableWood_804A87A8::init() {
     mBox.f.x = 48.0f;
     mBox.f.y = 40.0f;
     field_0x1a4 = 1;
-    if (mLayer_0x4 < 8) {
+    if (getField_0x4() < 8) {
         field_0x244 = 1;
     } else {
         field_0x244 = 8;
@@ -38,8 +38,8 @@ void LiftableWood_804A87A8::init() {
     mEmitter230 = NULL;
     mTimer240 = 0;
     if (getGameView_802D6A9C()->fn_802D7544(field_0x16c)) {
-        // FIXME: 89.58% (scheduling+regalloc). The original loads field_0x244/mLayer_0x4 (call args) between the x-8.0f subtraction and the mPos.y/z loads and stores the TVec3f temporary x,y,z; ours loads mPos.z/y first and stores y,x,z.
-        gBgRewrite_8053AC98->fn_8029D8F0(&JGeometry::TVec3f(mPos.x - 8.0f, mPos.y, mPos.z), mLayer_0x4, field_0x244, 0);
+        // FIXME: 89.58% (scheduling+regalloc). The original loads field_0x244/getField_0x4() (call args) between the x-8.0f subtraction and the mPos.y/z loads and stores the TVec3f temporary x,y,z; ours loads mPos.z/y first and stores y,x,z.
+        gBgRewrite_8053AC98->fn_8029D8F0(&JGeometry::TVec3f(mPos.x - 8.0f, mPos.y, mPos.z), getField_0x4(), field_0x244, 0);
         mAlive = false;
     }
 }
@@ -60,7 +60,7 @@ void LiftableWood_804A87A8::update() {
         JGeometry::TBox2f box = mBox;
         box.addPos(mPos.x, mPos.y);
         for (s32 i = 0; i < 4; i++) {
-            if (isPlayerActive_8023F264(i) && fn_80236E3C(i) && fn_80239C00(i, &box, mLayer_0x4)) {
+            if (isPlayerActive_8023F264(i) && fn_80236E3C(i) && fn_80239C00(i, &box, getField_0x4())) {
                 JGeometry::TVec3f* playerPos = getPlayerPos_8023E724(i);
                 f32 px = playerPos->x;
                 f32 py = playerPos->y;
@@ -92,13 +92,13 @@ void LiftableWood_804A87A8::update() {
     case 2:
         mTimer23c--;
         if (mTimer23c == 0) {
-            // FIXME: 97.70% (scheduling+regalloc). Same TVec3f(mPos.x - 8.0f, mPos.y, mPos.z) temporary scheduling as in init (field_0x244/mLayer_0x4 loads and y/z load order), and mPos.x/y/z are loaded in a different order for setGlobalTranslation.
-            gBgRewrite_8053AC98->fn_8029D8F0(&JGeometry::TVec3f(mPos.x - 8.0f, mPos.y, mPos.z), mLayer_0x4, field_0x244, 0);
+            // FIXME: 97.70% (scheduling+regalloc). Same TVec3f(mPos.x - 8.0f, mPos.y, mPos.z) temporary scheduling as in init (field_0x244/getField_0x4() loads and y/z load order), and mPos.x/y/z are loaded in a different order for setGlobalTranslation.
+            gBgRewrite_8053AC98->fn_8029D8F0(&JGeometry::TVec3f(mPos.x - 8.0f, mPos.y, mPos.z), getField_0x4(), field_0x244, 0);
             mState = 3;
             if (field_0x248[0] == 'u') {
-                mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(mPos.x, mPos.y, mPos.z), 0x280, 0, 0, NULL, NULL, true, 1.0f);
+                mEmitter230 = spawnEmitter_8013CC50(getField_0x4(), &JGeometry::TVec3f(mPos.x, mPos.y, mPos.z), 0x280, 0, 0, NULL, NULL, true, 1.0f);
             } else {
-                mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(mPos.x, mPos.y, mPos.z), 0x27F, 0, 0, NULL, NULL, true, 1.0f);
+                mEmitter230 = spawnEmitter_8013CC50(getField_0x4(), &JGeometry::TVec3f(mPos.x, mPos.y, mPos.z), 0x27F, 0, 0, NULL, NULL, true, 1.0f);
             }
             mTimer240 = 50;
         }

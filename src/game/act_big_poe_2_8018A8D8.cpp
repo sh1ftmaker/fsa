@@ -457,7 +457,7 @@ void BigPoe2_804A1E50::fn_8018DC70(s32 mode) {
         if (!isPlayerActive_8023F264(i)) {
             continue;
         }
-        if (mLayer_0x4 != getPlayerLayer_8023DE58(i)) {
+        if (getField_0x4() != getPlayerLayer_8023DE58(i)) {
             continue;
         }
         if (fn_80230188(i)) {
@@ -493,7 +493,7 @@ void BigPoe2_804A1E50::fn_8018DC70(s32 mode) {
         }
         if (mode == 0 || mode == 1) {
             ActorBase_804A5770* fires[ACTOR_MANAGER_MAX_ACTORS];
-            s32 count = getActorManager_801F856C()->collectActorsById_801F7818('FIRE', mLayer_0x4, fires, -1);
+            s32 count = getActorManager_801F856C()->collectActorsById_801F7818('FIRE', getField_0x4(), fires, -1);
             for (s32 j = 0; j < count; j++) {
                 ActorBase_804A5770* fire = fires[j];
                 if (fire != NULL && ((fire->mSpawnParam_0x90 >> 6) & 3) == 0) {

@@ -27,7 +27,7 @@ void SmallKey_804A8CD8::init() {
     field_0x270 = (mSpawnParam_0x90 >> 22) & 0x1F;
     field_0x274 = (mSpawnParam_0x90 >> 17) & 0x1F;
     u32 held = (mSpawnParam_0x90 >> 5) & 1;
-    field_0x26c = mLayer_0x4;
+    field_0x26c = getField_0x4();
     field_0x290 = -1;
     field_0x28c = -1;
     if (field_0x27c != 1) {
@@ -41,7 +41,7 @@ void SmallKey_804A8CD8::init() {
         s32 row = getGameView_802D6A9C()->mScreenY_0x18;
         s32 col = getGameView_802D6A9C()->mScreenX_0x14;
         field_0x238 = ((field_0x280 << 24) & 0x1F000000) | ((col & 0xFF) << 16) | ((row & 0xFF) << 8) |
-                      (mLayer_0x4 & 0xFF);
+                      (getField_0x4() & 0xFF);
         field_0x23c = 0;
     } else if (held != 0) {
         field_0x2b5 = 1;
@@ -84,7 +84,7 @@ void SmallKey_804A8CD8::init() {
         field_0x240 = 4;
         field_0x2b1 = 1;
         s32 value = (field_0x23c << 30) | (field_0x2b5 << 29) | ((field_0x280 & 0x1F) << 24) |
-                    (mLayer_0x4 & 0xFF);
+                    (getField_0x4() & 0xFF);
         if (!getGameView_802D6A9C()->isInTransition_802DCD0C()) {
             s32 row = getGameView_802D6A9C()->mScreenY_0x18;
             s32 col = getGameView_802D6A9C()->mScreenX_0x14;
@@ -115,7 +115,7 @@ void SmallKey_804A8CD8::init() {
     field_0x2ad = 0xFF;
     field_0x2b4 = 1;
     field_0x260 = mPos;
-    field_0x26c = mLayer_0x4;
+    field_0x26c = getField_0x4();
     if (field_0x280 == 0) {
         mBox.i.x = -4.0f;
         mBox.i.y = -6.0f;
@@ -435,6 +435,7 @@ void SmallKey_804A8CD8::update() {
 // (kinds 3-5 spawn a 'TKRA' instead), players walking into it push it (field_0x2ae the
 // direction), pits and water drop it; keeps its place registered with the view.
 void SmallKey_804A8CD8::fn_802C3AE4() {
+    s32 i;
     if (field_0x2b2 == 0) {
         return;
     }
@@ -457,13 +458,13 @@ void SmallKey_804A8CD8::fn_802C3AE4() {
     }
     JGeometry::TBox2f box = mBox;
     box.addPos(mPos.x, mPos.y);
-    for (s32 i = 0; i < 4; i++) {
-        if (!isPlayerActive_8023F264(i) || !fn_80239C00(i, &box, mLayer_0x4)) {
+    for (i = 0; i < 4; i++) {
+        if (!isPlayerActive_8023F264(i) || !fn_80239C00(i, &box, getField_0x4())) {
             continue;
         }
         s32 kind = field_0x280;
         if (kind == 3 || kind == 4 || kind == 5) {
-            getActorManager_801F856C()->spawnActor_801F9484('TKRA', mLayer_0x4, &mPos,
+            getActorManager_801F856C()->spawnActor_801F9484('TKRA', getField_0x4(), &mPos,
                                                             0x210 + kind + (i << 12), -1, -1);
             JGeometry::TVec2f pos(field_0x230.x, field_0x230.y);
             s32 layer = field_0x238;
@@ -485,7 +486,7 @@ void SmallKey_804A8CD8::fn_802C3AE4() {
     if (field_0x240 != 2) {
         return;
     }
-    s32 layer = mLayer_0x4;
+    s32 layer = getField_0x4();
     s32 step = 1;
     if (layer >= 8) {
         step = 8;
@@ -508,7 +509,7 @@ void SmallKey_804A8CD8::fn_802C3AE4() {
             return;
         }
         field_0x2b5 = 1;
-        u16 tile = getTileCollisionCode_8022461C(&mPos, mLayer_0x4);
+        u16 tile = getTileCollisionCode_8022461C(&mPos, getField_0x4());
         if (tile == 0xD || tile == 0x3B) {
             s32 player;
             for (player = 0; player < 4; player++, bit <<= 1) {
@@ -522,7 +523,7 @@ void SmallKey_804A8CD8::fn_802C3AE4() {
                 field_0x2b2 = 0;
             }
         } else {
-            for (s32 i = 0; i < 4; i++, bit <<= 1) {
+            for (i = 0; i < 4; i++, bit <<= 1) {
                 if (!(players & bit)) {
                     continue;
                 }
@@ -539,7 +540,7 @@ void SmallKey_804A8CD8::fn_802C3AE4() {
                         field_0x2ae = 2;
                     }
                 }
-                if (viewLayerFlag(mLayer_0x4) != 0) {
+                if (viewLayerFlag(getField_0x4()) != 0) {
                     if (mPos.x > playerPos.x) {
                         mPos.x += (15 - dx) >> 1;
                     } else {
@@ -554,7 +555,7 @@ void SmallKey_804A8CD8::fn_802C3AE4() {
                         field_0x2ae = 4;
                     }
                 }
-                if (viewLayerFlag(mLayer_0x4) != 0) {
+                if (viewLayerFlag(getField_0x4()) != 0) {
                     field_0x2ae = 0;
                 }
                 field_0x23c = i;
@@ -585,14 +586,14 @@ void SmallKey_804A8CD8::fn_802C3AE4() {
     if (field_0x240 != 10) {
         registerWithView();
     }
-    u16 tile = getTileCollisionCode_8022461C(&mPos, mLayer_0x4);
+    u16 tile = getTileCollisionCode_8022461C(&mPos, getField_0x4());
     if (field_0x298 != -1) {
         tile = 0;
     }
     if (inl_802C2C30(tile) == true) {
         return;
     }
-    if (viewLayerFlag(mLayer_0x4) != 0) {
+    if (viewLayerFlag(getField_0x4()) != 0) {
         field_0x2b2 = 0;
         fn_802C2154();
     }
@@ -604,7 +605,7 @@ void SmallKey_804A8CD8::fn_802C3AE4() {
 void SmallKey_804A8CD8::fn_802C2C30() {
     JGeometry::TVec3f wall;
     fn_802C24A8();
-    if (viewLayerFlag(mLayer_0x4) != 0) {
+    if (viewLayerFlag(getField_0x4()) != 0) {
         if (field_0x2b3 == 1) {
             field_0x2b3 = 0;
             mPos.y -= mPos.z;
@@ -629,7 +630,7 @@ void SmallKey_804A8CD8::fn_802C2C30() {
         wall.set(0.0f, 0.0f, 0.0f);
         if (sweepMapBox_801F2618(&wall, false)) {
             if (field_0x280 == 7) {
-                s32 layer = mLayer_0x4;
+                s32 layer = getField_0x4();
                 if (layer < 8) {
                     getActorManager_801F856C()->spawnActor_801F9484('ALCE', layer, &mPos,
                                                                     (field_0x290 << 4) | 2, -1, -1);
@@ -638,7 +639,7 @@ void SmallKey_804A8CD8::fn_802C2C30() {
                 }
             }
             if (field_0x280 == 8) {
-                s32 layer = mLayer_0x4;
+                s32 layer = getField_0x4();
                 if (layer < 8) {
                     getActorManager_801F856C()->spawnActor_801F9484('ALCE', layer, &mPos,
                                                                     (field_0x290 << 4) | 1, -1, -1);
@@ -674,7 +675,7 @@ void SmallKey_804A8CD8::fn_802C2C30() {
                 }
                 mPos.set(field_0x248);
                 u32 value = (field_0x23c << 30) | (field_0x2b5 << 29) | ((field_0x280 << 24) & 0x1F000000) |
-                            (mLayer_0x4 & 0xFF);
+                            (getField_0x4() & 0xFF);
                 if (!getGameView_802D6A9C()->isInTransition_802DCD0C()) {
                     s32 row = getGameView_802D6A9C()->mScreenY_0x18;
                     s32 col = getGameView_802D6A9C()->mScreenX_0x14;
@@ -704,7 +705,7 @@ void SmallKey_804A8CD8::fn_802C2C30() {
     }
     if (field_0x2af != 0) {
         s32 value = (field_0x23c << 30) | (field_0x2b5 << 29) | ((field_0x280 << 24) & 0x1F000000) |
-                    (mLayer_0x4 & 0xFF);
+                    (getField_0x4() & 0xFF);
         if (!getGameView_802D6A9C()->isInTransition_802DCD0C()) {
             s32 row = getGameView_802D6A9C()->mScreenY_0x18;
             s32 col = getGameView_802D6A9C()->mScreenX_0x14;
@@ -725,7 +726,7 @@ void SmallKey_804A8CD8::fn_802C2C30() {
     }
     mPos.add(mVel_0x3c);
     mVel_0x3c.z += -0.2f;
-    u16 tile = getTileCollisionCode_8022461C(&mPos, mLayer_0x4);
+    u16 tile = getTileCollisionCode_8022461C(&mPos, getField_0x4());
     if (field_0x298 != -1) {
         tile = 0;
     }
@@ -763,11 +764,11 @@ void SmallKey_804A8CD8::fn_802C2C30() {
         if (tile == 0xD || tile == 0x39) {
             JGeometry::TVec3f splashPos = mPos;
             splashPos.z -= 4.0f;
-            spawnEmitter_8013CC50(mLayer_0x4, &splashPos, 0x3D0, 0, 1, NULL, NULL, true, 1.0f);
+            spawnEmitter_8013CC50(getField_0x4(), &splashPos, 0x3D0, 0, 1, NULL, NULL, true, 1.0f);
             startSound_801F0E34(0x30022, 0);
         }
         if (field_0x280 == 7 || field_0x280 == 8) {
-            s32 layer = mLayer_0x4;
+            s32 layer = getField_0x4();
             if (layer < 8 && moving == true) {
                 if (field_0x280 == 7) {
                     getActorManager_801F856C()->spawnActor_801F9484('ALCE', layer, &mPos,
@@ -782,7 +783,7 @@ void SmallKey_804A8CD8::fn_802C2C30() {
         }
         fn_802C5284();
         s32 value = (field_0x23c << 30) | (field_0x2b5 << 29) | ((field_0x280 << 24) & 0x1F000000) |
-                    (mLayer_0x4 & 0xFF);
+                    (getField_0x4() & 0xFF);
         if (!getGameView_802D6A9C()->isInTransition_802DCD0C()) {
             s32 row = getGameView_802D6A9C()->mScreenY_0x18;
             s32 col = getGameView_802D6A9C()->mScreenX_0x14;

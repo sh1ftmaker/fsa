@@ -305,13 +305,13 @@ void OtherCharactersEnding_804ADF28::init() {
         break;
     case 5: {
         field_0x24c = -1;
-        s32 end = getActorManager_801F856C()->getActorEnd();
+        int end = getActorManager_801F856C()->getActorEnd();
         field_0x23c = 0;
         for (i = 0; i < end; i++) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(i);
             if (actor != NULL && actor->mActorId == ACTOR_EOWL) {
                 field_0x24c = i;
-                s32 slot = field_0x24c;
+                int slot = field_0x24c;
                 ActorBase_804A5770* owl = getActorManager_801F856C()->getActor(slot);
                 if (owl == NULL) {
                     field_0x24c = -1;
@@ -409,7 +409,7 @@ void OtherCharactersEnding_804ADF28::init() {
     case 12: {
         field_0x24c = -1;
         field_0x27c[0] = mPos;
-        s32 end = getActorManager_801F856C()->getActorEnd();
+        int end = getActorManager_801F856C()->getActorEnd();
         for (i = 0; i < end; i++) {
             EndingOwl_804ADF28* actor = static_cast<EndingOwl_804ADF28*>(getActorManager_801F856C()->getActor(i));
             if (actor != NULL && actor->mActorId == ACTOR_EOWL && actor->mAlive == true && actor->field_0x278 == 0) {
@@ -418,7 +418,7 @@ void OtherCharactersEnding_804ADF28::init() {
             }
         }
         field_0x23c = 0;
-        s32 slot = field_0x24c;
+        int slot = field_0x24c;
         if (slot >= 0) {
             ActorBase_804A5770* owl = getActorManager_801F856C()->getActor(slot);
             if (owl != NULL) {
@@ -503,7 +503,7 @@ void OtherCharactersEnding_804ADF28::init() {
         field_0x260 = 7;
         field_0x258 = 2;
         spawnRoomEmitters();
-        s32 end = getActorManager_801F856C()->getActorEnd();
+        int end = getActorManager_801F856C()->getActorEnd();
         for (i = 0; i < end; i++) {
             EndingOwl_804ADF28* actor = static_cast<EndingOwl_804ADF28*>(getActorManager_801F856C()->getActor(i));
             if (actor != NULL && actor->mActorId == ACTOR_EOWL && actor->mAlive == true) {

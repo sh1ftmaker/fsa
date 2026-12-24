@@ -287,7 +287,7 @@ void SwordSoldier_8049FCA0::init() {
         field_0xb0 = 0;
         field_0xb8 = 0;
         mDir_0x98 = 2;
-        field_0x274 = lbl_8049FA78[mDir_0x98 * 8];
+        field_0x274 = lbl_8049FA78[(mDir_0x98 << 3)];
     }
     if (mSpawnParam_0x90 == 2 || mSpawnParam_0x90 == 3 || mSpawnParam_0x90 == 1) {
         mParamVoic_0x190 = 5;
@@ -365,9 +365,9 @@ void SwordSoldier_8049FCA0::init() {
             field_0xb0 = 0xA040004;
             mDir_0x98 = field_0x94 - 6;
             field_0x25c = mDir_0x98;
-            field_0x274 = lbl_8049FA78[mDir_0x98 * 8 + field_0x258];
+            field_0x274 = lbl_8049FA78[(mDir_0x98 << 3) + field_0x258];
             if (field_0x288 == 1 || field_0x288 == 3) {
-                field_0x274 = mDir_0x98 * 4 + (field_0x258 & 3);
+                field_0x274 = (mDir_0x98 << 2) + (field_0x258 & 3);
             }
             mMapBox_0x80.set(-6.0f, -6.0f, 6.0f, 6.0f);
             field_0xb8 = 0;

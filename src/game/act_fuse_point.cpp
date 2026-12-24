@@ -36,7 +36,7 @@ void FusePoint_804A54C0::init() {
     mFlags |= 0x100;
     u32 param = mSpawnParam_0x90;
     u8 kind = param & 0xFF;
-    u8 sub = (kind == 0) ? ((param >> 16) & 0x1F) : 0;
+    const u8 sub = (kind == 0) ? ((param >> 16) & 0x1F) : 0;
     s32 layer = mLayer_0x4;
     cls_801E9AFC* list = fn_801E9AFC();
     list->field_0x0[list->field_0xf0].fn_801EA75C(param >> 24, sub, kind, layer, (const JGeometry::TVec2f*)&mPos);

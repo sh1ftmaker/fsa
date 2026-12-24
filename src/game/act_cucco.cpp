@@ -426,7 +426,7 @@ void Cucco_804AB8C0::fn_80331E6C() {
     }
     count = getActorManager_801F856C()->mActorEnd;
     for (s32 i = 0; i < count; i++) {
-        other = getActorManager_801F856C()->mActors[i];
+        other = getActorManager_801F856C()->getActor(i);
         if (other != NULL && (other->mActorId == ACTOR_WARP || other->mActorId == ACTOR_CIRC) &&
             mLayer_0x4 == other->mLayer_0x4)
         {
@@ -509,7 +509,7 @@ void Cucco_804AB8C0::fn_80331E6C() {
     } else if (mag > 3.0f) {
         mag = 3.0f;
     }
-    f32 half = 0.5f * mag;
+    f32 half = mag / 2.0f;
     if (code != 6 && code != 0x14) {
         mVel_0x3c.zero();
         field_0x2b8.zero();
@@ -685,7 +685,7 @@ bool Cucco_804AB8C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
         field_0x2b4 = 0.0f;
         return false;
     }
-    bool blocked = false;
+    u8 blocked = false;
     if (code == 3 && tile != 0xC) {
         blocked = false;
     } else if (code == 0x27 || code == 2 || code == 0x39) {
