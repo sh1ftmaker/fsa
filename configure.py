@@ -1442,7 +1442,7 @@ config.libs = [
         Object(NonMatching, "game/tu_803006E8.cpp"),
         Object(NonMatching, "game/tu_80301CD0.cpp"),
         Object(Matching, "game/tu_803099FC.cpp"),
-        Object(NonMatching, "game/tu_8030AE84.cpp"),
+        Object(Matching, "game/tu_8030AE84.cpp"),
         Object(NonMatching, "game/camera_8030C058.cpp"),
         Object(NonMatching, "game/act_somaria_block.cpp"),
         Object(NonMatching, "game/act_gambling_shop.cpp"),
