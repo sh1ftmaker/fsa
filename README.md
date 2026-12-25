@@ -267,8 +267,16 @@ flowchart LR
 ## Principles
 
 - **No fakematches.** A function counts only when natural source compiles to
-  the original bytes. Register pins, ordering tricks and asm stand-ins stay
-  `NonMatching` with a `FIXME` saying what differs.
+  the original bytes. Register pins, ordering tricks and asm stand-ins are
+  rejected, with or without a comment
+  ([what counts as a cheated match](AGENTS.md#what-counts-as-a-cheated-match)).
+- **Structure first, then bytes.** Code that brings a function closer to the
+  original is accepted below 100 %, with a `FIXME` saying what differs. A
+  structural match (the same instructions, other registers or order) is the
+  first goal, because ports such as
+  [fsaport](https://github.com/sh1ftmaker/fsaport) need the right behaviour,
+  not the original registers
+  ([why ports need them](AGENTS.md#structural-matches-and-why-ports-need-them)).
 - **One report, relocations checked.** Every figure comes from the same
   objdiff report, and the linked `main.dol`'s SHA-1 is the final authority.
   Byte-pattern hits and lenient diffs never count.
@@ -331,6 +339,8 @@ rules. In short:
    progress site.
 2. Claim it by opening an issue, so no two people work on the same file.
 3. Match it in natural C or C++ with real names and types; split its data too.
+   Progress short of 100 % counts, as long as it isn't
+   [cheated](AGENTS.md#what-counts-as-a-cheated-match).
 4. Run `python3 tools/gate.py` until it prints `gate: ok`, then open a pull
    request. It is reviewed before it merges.
 

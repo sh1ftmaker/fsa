@@ -24,6 +24,16 @@ programmers could have written. A function that matches only through a
 construct nobody would write is not a match here. It stays `NonMatching`
 until someone finds the natural source.
 
+You don't have to reach 100 %. Code that brings a function closer to the
+original without cheating is welcome, and a structural match (the same
+program, with only registers or instruction order left to fix) comes before a
+byte match: it is what ports are built from. Three sections of `AGENTS.md`
+define this for people and AI agents alike:
+
+- [What gets accepted](AGENTS.md#what-gets-accepted)
+- [What counts as a cheated match](AGENTS.md#what-counts-as-a-cheated-match)
+- [Structural matches, and why ports need them](AGENTS.md#structural-matches-and-why-ports-need-them)
+
 Useful reading, in this order:
 
 1. [`CLAUDE.md`](CLAUDE.md): build, measurement, layout and the matching rules.
@@ -31,7 +41,9 @@ Useful reading, in this order:
    submission gate.
 3. [`docs/AGENT_BRIEF.md`](docs/AGENT_BRIEF.md): the brief every per-file
    worker follows, including what a branch may change.
-4. [`docs/REVIEW_BRIEF.md`](docs/REVIEW_BRIEF.md): what the reviewer checks.
+4. [`docs/RULES_CARD.md`](docs/RULES_CARD.md): the working rules in full, with
+   the tools and the game-code shapes already reviewed.
+5. [`docs/REVIEW_BRIEF.md`](docs/REVIEW_BRIEF.md): what the reviewer checks.
 
 ## Setup and building
 
@@ -53,11 +65,14 @@ be committed.
    ```
 
    This downloads the compilers, dtk, objdiff-cli and wibo into `build/`,
-   compiles every unit, writes the honest report
+   compiles every unit, writes the report
    (`build/G4SE01/report_honest.json`), links `main.dol` and checks its SHA-1
    against `config/G4SE01/build.sha1`. A fresh clone must pass that check.
 
-5. Optionally, open the repository root in
+5. Get the donor projects. `tools/gate.py` compares your changes with other
+   decompilations in a `donors` folder next to your checkout and stops without
+   it. The commands are in [`AGENTS.md`](AGENTS.md#setup).
+6. Optionally, open the repository root in
    [objdiff](https://github.com/encounter/objdiff/releases). It reads
    `objdiff.json` and rebuilds as you edit.
 
@@ -75,8 +90,8 @@ python3 tools/coord.py queue --lib libs/jsystem/JSystem/JAudio
 ```
 
 The [roadmap](README.md#roadmap) shows which areas are being worked on now.
-The game's own code is not split into files yet; that is phase 5, so start
-with a library unit.
+Most of the remaining work is the game's own code in `src/game/`; the
+libraries are nearly done.
 
 **Claiming.** Claims are kept in `progress/claims.json` by
 [`tools/claim.py`](tools/claim.py), which is not tracked in git. To claim a
@@ -147,13 +162,17 @@ and code shaped the way the original was.
   every `extabindex` entry references its function and must live in the same
   object, or `dtk dol split` aborts with `Bad extabindex relocation`.
 
-**Matching-only constructs**
+**Unfinished functions and tricks**
 
-- If a construct exists only to match (an odd temporary, an ordering a person
-  wouldn't choose), it needs a short comment saying so, and the reviewer
-  will ask whether a natural form exists.
-- `#ifdef NONMATCHING` bodies are fine for functions that are complete and
-  correct but not byte-identical yet. Say what still differs.
+- A construct that exists only to match (an odd temporary, a cast or an
+  ordering a person wouldn't choose) is a trick. A comment doesn't make it
+  acceptable: leave the natural code and a `// FIXME:` saying what differs.
+  [`AGENTS.md`](AGENTS.md#what-counts-as-a-cheated-match) has the full list, with examples.
+- An unusual form is fine when there is evidence for it: the donor file has
+  it, or the rules card lists it as a reviewed shape. Cite that in a comment.
+- Functions below 100 % stay in the file with a `// FIXME:` that gives the
+  percentage and what still differs. Use `#ifdef NONMATCHING` only for a
+  complete, correct body that would lower another function.
 
 ## Compiler notes
 
@@ -171,17 +190,18 @@ and code shaped the way the original was.
 
 ## Verifying a match
 
-Only the honest report counts. It diffs every unit with relocations checked
+Quote numbers from `build/G4SE01/report_honest.json`. It diffs every unit with relocations checked
 (`functionRelocDiffs=all`), so a function matches only if its calls and data
 references point at symbols with the same names (and, for data, the same
 values). A placeholder against a real name (`fn_80083E70` against
 `JSUTreeIterator<JKRHeap>::operator->`) is a miss until the name is fixed.
 `build/G4SE01/report.json` exists for decomp.dev-style tooling; it
 counts a `Matching` unit with no compiled object as 100 % unseen and honors
-objdiff GUI symbol mappings, so quote the honest one.
+objdiff GUI symbol mappings, so don't quote that one.
 
 ```sh
 ninja build/G4SE01/report_honest.json   # rebuild changed units, rewrite the report
+python3 tools/try.py <unit> <func>      # one attempt: compile the unit, say what kind of difference is left
 python3 tools/fdiff.py <unit>           # every function of the unit with its match
 python3 tools/fdiff.py <unit> <func>    # the differing instructions, target | ours
 python3 tools/progress.py               # totals; must not go down
@@ -203,8 +223,11 @@ expects. If the SHA-1 fails, `python3 tools/link_check.py` names the unit.
   versions or `orig/`;
 - `symbols.txt` keeps every real symbol's address, size, type and name;
 - no `Matching` unit contains a fakematch;
-- every `Matching` unit is 100 % in the honest report, and `main.dol` links
+- every `Matching` unit is 100 % in the report, and `main.dol` links
   with the original SHA-1.
+
+Run the gate without `--all-units`, which skips the checks on changed source.
+It can't see every trick, so read your own diff as a reviewer would.
 
 ## Submitting
 
@@ -216,7 +239,8 @@ expects. If the SHA-1 fails, `python3 tools/link_check.py` names the unit.
    - functions matched before and after, and whether the unit is now
      `Matching`;
    - evidence for every new name;
-   - functions that still differ, with what differs;
+   - functions that still differ, with what differs, and for each one you
+     improved, its percentage and `try.py` class before and after;
    - anything outside your scope that needs changing.
 4. A reviewer who has not seen your reasoning reads every changed function
    against the target assembly and the donor file. It checks the data splits
@@ -245,10 +269,12 @@ conditions as any other. Agents working from a fork should follow
 - **No tricks.** The gate and the review apply unchanged. A match that comes
   from steering the register allocator or the scheduler with constructs
   nobody would write is a fakematch, whoever wrote it.
+- **100 % is not proof.** A tool that keeps whatever scores higher will find
+  fakematches. Read every edit before you submit it.
 - **Evidence for names.** An AI may propose a name only with a citation
   (donor code, SDK symbol, string in the binary). Plausible-sounding guesses
   are rejected.
-- **Honest reports.** Quote numbers from the honest report and `fdiff.py`,
+- **Accurate reports.** Quote numbers from `report_honest.json`, `try.py` and `fdiff.py`,
   never from byte-pattern searches or a lenient diff.
 - **Readable pull requests.** Keep descriptions short and factual. Don't paste
   raw model output or automated reviews into issues or pull requests.

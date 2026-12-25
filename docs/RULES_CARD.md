@@ -165,12 +165,20 @@ callees their real names, and lets the unit's data be written. So judge a
 sub-100 % function by its `try.py` class, not its percentage:
 - *structurally done*: `regalloc-only`, `scheduling`, `scheduling+regalloc`,
   with or without `reloc-name`, at any percentage. Every field, call,
-  constant and branch is right. Merge it with its FIXME.
+  constant and branch should be right; prove it, because renamed registers
+  hide swapped values (fn_8019DC5C passed two arguments in swapped order at
+  97.93 %): `fingerprint.py` says `clean`, and every row of
+  `value_check.py --unit <unit without .cpp>` is explained. Merge it with its FIXME.
 - *structurally close*: `missing/extra` of a few instructions, about 85 %
   or more, with a FIXME naming exactly what is missing (an inlined helper,
   a type). Merge it.
-- anything else (`different`, or many instructions missing): keep working
-  or leave it unwritten; it misleads the headers more than it helps.
+- anything else (`different`, or many instructions missing): merge it only if
+  it is closer than what `matching` has (behaviour first, then percentage),
+  follows the asm and makes no other function worse (owner, 2026-12-25). A
+  new body below about 40 % is guesswork: keep working or leave it unwritten.
+The ports (sh1ftmaker/fsaport) compile this source with another compiler and
+take over its behaviour, not its registers: a wrong branch at 99 % is a bug
+there, a clean regalloc-only function is as good as a match.
 In a big unit, write the constructor first (it proves the layout), then the
 unit's first functions (they fix the literal order), then the rest, each at
 its place in the file's descending address order (next section). Honest progress still counts only 100 % functions;
@@ -246,8 +254,13 @@ a REJECT/CHANGES in review:
   proves the original's (e.g. `stw` saves show `-O4,p`, not `-O4,s`); the
   reviewer checks it against the asm.
 - m2c leftovers: `M2C_`, `saved_reg_`, `var_r0`, `sp10`, `unksp`.
-A construct that exists only to match needs a one-line comment and a
-precedent (donor code or a cited earlier match); otherwise it's a FIXME.
+- Undefined behaviour that happens to match (a missing return, an
+  uninitialised local, a pointer to a dead local), unless the asm shows the
+  original does it: then a comment cites the asm.
+A comment never makes a trick acceptable. An unusual form needs a precedent
+(donor code, or a shape listed below), cited in one line; otherwise write the
+natural form and a FIXME. The public version, with examples, is AGENTS.md
+"What counts as a cheated match": change both together.
 
 ## Donors (`../donors/`, read-only)
 Read every donor's version of a library file first and adapt the closest
