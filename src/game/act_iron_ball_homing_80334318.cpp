@@ -36,7 +36,7 @@ static inline void steer(IronBallHoming_804AB9C0* self, u8 hitWall, s32 player) 
     } else {
         self->field_0x26c = (s32)(JMath::atanTable_.atan2_(self->field_0x260.x - self->mPos.x,
                                                            self->field_0x260.y - self->mPos.y) *
-                                  10430.378f);
+                                  (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
     }
 }
 

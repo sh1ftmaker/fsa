@@ -105,7 +105,7 @@ void Poe_8049F330::init() {
     if (mVel_0x3c.x < 0.0f) {
         row = 1;
     }
-    field_0x25c = lbl_8049F2B8[row * 8 + field_0x238[8]];
+    field_0x25c = lbl_8049F2B8[(row << 3) + field_0x238[8]];
 }
 
 // FIXME(shotgun): 99.96 %, operands; behaviour clean.
@@ -269,7 +269,7 @@ void Poe_8049F330::update() {
             dir = 1;
         }
         field_0x238[3] = lbl_8049F2F8[field_0x238[8]];
-        field_0x25c = lbl_8049F2B8[dir * 8 + field_0x238[8]];
+        field_0x25c = lbl_8049F2B8[(dir << 3) + field_0x238[8]];
         field_0x238[8]++;
         field_0x238[8] &= 7;
     }

@@ -180,8 +180,6 @@ void cls_800FE3EC::fn_800FDE38() {
     }
 }
 
-// FIXME(shotgun): 99.69 %, regalloc-only; behaviour clean.
-// 0x800FDC70
 JGeometry::TVec3f cls_800FE3EC::fn_800FDC70(JGeometry::TVec3f pos, s32 arg4, u8 index) {
     JGeometry::TVec3f diff;
     JGeometry::TVec3f target;
@@ -191,7 +189,7 @@ JGeometry::TVec3f cls_800FE3EC::fn_800FDC70(JGeometry::TVec3f pos, s32 arg4, u8 
         target = field_0x4[index]->mPos;
     }
     diff = target;
-    diff.sub(pos);
+    diff -= pos;
     f32 len = diff.length();
     if (arg4 == 0) {
         return diff;
@@ -224,7 +222,7 @@ JGeometry::TVec3f cls_800FE3EC::fn_800FD998(JGeometry::TVec3f pos, s32 step, s32
         return diff;
     }
     if (step == 0) {
-        diff.set(0.0f, 0.0f, 0.0f);
+        diff.zero();
         return diff;
     }
     u16 angle = 0x8000 / steps;

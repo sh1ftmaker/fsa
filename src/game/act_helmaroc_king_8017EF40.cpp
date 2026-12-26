@@ -764,7 +764,7 @@ void HelmarocKing_804A1630::update() {
             addCalc2_801F71A4(&mVel_0x3c.x, 0.0f, 0.1f, 1.0f);
             addCalc2_801F71A4(&mVel_0x3c.y, 0.0f, 0.1f, 1.0f);
         }
-        if (lbl_80539F98 > 0 && mVel_0x3c.x != 0.0f && field_0x274 >= 0) {
+        if (lbl_80539F98 > 0 && mVel_0x3c.x && field_0x274 >= 0) {
             ActorBase_804A5770* target = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x274);
             if (target != NULL) {
                 if ((mDir_0x98 == 0 && target->mSpawnParam_0x90 == 3) || (mDir_0x98 != 0 && target->mSpawnParam_0x90 == 2)) {

@@ -235,7 +235,7 @@ u8 VaatiCutscene_8049D940::vfunc_0x5C() {
 void VaatiCutscene_8049D940::fn_80115F9C(s32 index) {
     switch (index) {
     case 1:
-        field_0x2a8.fn_801EB710(mLayer_0x4, &field_0x308);
+        field_0x2a8.fn_801EB710(getField_0x4(), &field_0x308);
         break;
     case 2:
         field_0x2a8.field_0x58 = 255.0f;
@@ -252,8 +252,8 @@ void VaatiCutscene_8049D940::fn_80115F9C(s32 index) {
         break;
     case 6:
         mDrawEnabled = true;
-        field_0x314 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x228, 1, 1, NULL, NULL, true, 1.0f);
-        field_0x318 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x229, 1, 1, NULL, NULL, true, 1.0f);
+        field_0x314 = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x228, 1, 1, NULL, NULL, true, 1.0f);
+        field_0x318 = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x229, 1, 1, NULL, NULL, true, 1.0f);
         startSound_801F0E34(0x40089, 0);
         break;
     case 7:
@@ -284,8 +284,8 @@ void VaatiCutscene_8049D940::fn_80115F9C(s32 index) {
         pos.z = 0.0f;
         pos.y = (s32)JUTVideo::getManager()->getRenderMode()->efbHeight * 0.5f - 100.0f;
         pos.x = (s32)JUTVideo::getManager()->getRenderMode()->fbWidth * 0.5f;
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        if (fn_8038BD08(0, 0x4B4, mLayer_0x4, pos, 0x62)) {
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        if (fn_8038BD08(0, 0x4B4, getField_0x4(), pos, 0x62)) {
             fn_8011921C()->fn_80118454();
             startSound_801F0E34(0x4006C, 0);
         }
@@ -390,7 +390,7 @@ void VaatiCutscene_8049D940::fn_80115BC4(const JGeometry::TVec3f* pos, JGeometry
             } else if (t < 0.0f) {
                 t = 0.0f;
             }
-            f32 speed = 0.2f + 0.5f * t;
+            f32 speed = 0.2f + t / 2.0f;
             pull.sub(mPos, *pos);
             pull.z = 0.0f;
             pull.normalize();

@@ -255,7 +255,7 @@ void PanelRewriteNPC_804A8E40::vfunc_0x54(u8 arg) {
 bool PanelRewriteNPC_804A8E40::vfunc_0x58() {
     ActorBase_804A5770* other;
     s32 serial = -1;
-    if (viewLayerFlag(mLayer_0x4)) {
+    if (viewLayerFlag(getField_0x4())) {
         return false;
     }
     while (true) {
@@ -267,12 +267,12 @@ bool PanelRewriteNPC_804A8E40::vfunc_0x58() {
             other = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (other != NULL) {
                 JGeometry::TVec3f otherPos = other->mPos;
-                if (mLayer_0x4 == other->mLayer_0x4 &&
+                if (getField_0x4() == other->mLayer_0x4 &&
                     vfunc_0x5C(mPos.x + 8.0f, otherPos.x, 8.0f) &&
                     vfunc_0x5C(mPos.y + 8.0f, otherPos.y, 8.0f) &&
                     vfunc_0x5C(mPos.z, otherPos.z, 8.0f)) {
                     SmallKey_804A8CD8* key = static_cast<SmallKey_804A8CD8*>(other);
-                    if (key->fn_802C1970(mLayer_0x4, &mPos)) {
+                    if (key->fn_802C1970(getField_0x4(), &mPos)) {
                         key->fn_802C2B64();
                         return true;
                     }

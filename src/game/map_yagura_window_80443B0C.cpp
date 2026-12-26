@@ -249,16 +249,16 @@ void MapYaguraWindow_804B1B60::fn_80443B0C(char* dst, s32 msgId, s32 value) {
     MessageInf1_804AF070* inf1 =
         &static_cast<MessageFile_804AF070*>(gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('????', "gc_four_swords_text_e.bmg"))->inf1;
     const char* text = (const char*)inf1 + (inf1->size + inf1->entries[msgId].textOffset + 8);
-    s32 i = 0;
-    s32 j = 0;
-    s32 d10000 = value / 10000;
+    int i = 0;
+    int j = 0;
+    int d10000 = value / 10000;
     while (text[i] != 0) {
         const char* p = &text[i];
         if (text[i] == 0x1A) {
             if (p[2] == 3) {
                 s8 c3 = p[3];
                 if ((c3 == 0 && p[4] == 3) || (c3 == 0 && p[4] == 4)) {
-                    s32 rem = value;
+                    int rem = value;
                     if (value >= 10000) {
                         dst[j++] = d10000 + '0';
                         rem %= 10000;

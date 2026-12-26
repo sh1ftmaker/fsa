@@ -245,7 +245,7 @@ void OctorokRock_8049F5D8::update() {
         if (field_0x230 == 0 || field_0x230 == 2) {
             field_0x24c = mDir_0x98;
         } else {
-            field_0x24c = lbl_8049F558[mDir_0x98 * 8 + field_0x240];
+            field_0x24c = lbl_8049F558[(mDir_0x98 << 3) + field_0x240];
         }
         break;
     }

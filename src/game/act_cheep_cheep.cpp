@@ -54,7 +54,7 @@ void CheepCheep_804A11B8::init() {
     }
     field_0x230 = 0;
     if ((mSpawnParam_0x90 >> 4) & 0xFF) {
-        if (field_0x260 == 0.0f) {
+        if (!field_0x260) {
             field_0x260 = 16.0f;
         }
         mDir_0x98 = (mSpawnParam_0x90 >> 4) & 0xF;

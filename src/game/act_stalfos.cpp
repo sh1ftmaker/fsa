@@ -147,7 +147,7 @@ void Stalfos_804A0CD8::update() {
         if ((u32)field_0xb0 == 0) {
             field_0xb0 = 0x42205;
         }
-        if ((mSpawnParam_0x90 == 0 || field_0x230 != 4) && mPos.z == 0.0f && checkHits_801F305C()) {
+        if ((mSpawnParam_0x90 == 0 || field_0x230 != 4) && !mPos.z && checkHits_801F305C()) {
             if (mSpawnParam_0x90 == 5) {
                 field_0x25c -= 10000 - mLife;
                 if (field_0x25c <= 0) {
@@ -203,7 +203,7 @@ void Stalfos_804A0CD8::update() {
         if (mTimers[1] == 0) {
             mTimers[1] = (s32)(30.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 30;
         }
-        if (viewLayerFlag(mLayer_0x4) && blocked && push.y != 0.0f) {
+        if (viewLayerFlag(mLayer_0x4) && blocked && push.y) {
             blocked = 0;
         }
         if (blocked || gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.3f || dir < 0) {
@@ -304,7 +304,7 @@ void Stalfos_804A0CD8::update() {
             mVel_0x3c.z -= 0.4f;
         }
         if (field_0x24c < 4 && mTimers[0] == 0) {
-            field_0x258 = lbl_804A0C88[field_0x24c + mDir_0x98 * 4];
+            field_0x258 = lbl_804A0C88[(mDir_0x98 << 2) + field_0x24c];
             mTimers[0] = lbl_804A0CC8[field_0x24c];
             field_0x24c++;
         }
