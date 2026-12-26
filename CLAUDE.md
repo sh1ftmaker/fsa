@@ -262,10 +262,13 @@ until someone checks it the same way.
 - Write code the way the original programmers did: loops, not gotos; named
   constants and enums for hardware registers and flags; no m2c leftovers
   (`M2C_ERROR`, `saved_reg_*`, raw pointer arithmetic for field access).
-- Matching-only constructs (odd temporaries, register pinning, ordering
-  tricks a human wouldn't write) get a short comment saying they are there
-  to match. If a portable build is added later, guard them like KATAM's
-  `PORTABLE`.
+- No matching-only constructs (odd temporaries, register pinning, ordering
+  tricks a human wouldn't write), commented or not: leave the natural code
+  and a `// FIXME:` (AGENTS.md, "What counts as a cheated match"). The only
+  tagged exceptions are the owner's, in `docs/CRACK_PASS.md`.
+- Structure first, then bytes: code that brings a function closer to the
+  original without a trick is accepted below 100 % (AGENTS.md, "What gets
+  accepted"). The ports build from it, so behaviour comes before percentage.
 - `#ifdef NONMATCHING` bodies are allowed for functions that are complete
   and correct but not yet byte-identical; say what still differs.
 - Comments explain why, sparingly. No progress logs in source files.
