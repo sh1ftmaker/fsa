@@ -19,6 +19,7 @@ static const f32 lbl_8046CAD0[4][2] = {
 
 static const u32 lbl_8046CAF0[4] = {4, 3, 3, 3};
 
+// FIXME: 96.83 %, scheduling; behaviour clean.
 void LiftableWood_804A87A8::init() {
     field_0x238 = (mSpawnParam_0x90 >> 22) & 0x1F;
     mPos.x += 8.0f;
@@ -27,7 +28,7 @@ void LiftableWood_804A87A8::init() {
     mBox.f.x = 48.0f;
     mBox.f.y = 40.0f;
     field_0x1a4 = 1;
-    if (getField_0x4() < 8) {
+    if (mLayer_0x4 < 8) {
         field_0x244 = 1;
     } else {
         field_0x244 = 8;
@@ -49,6 +50,7 @@ LiftableWood_804A87A8::~LiftableWood_804A87A8() {
     }
 }
 
+// FIXME: 99.27 %, scheduling; behaviour clean.
 void LiftableWood_804A87A8::update() {
     switch (mState) {
     case 0: {
@@ -59,7 +61,7 @@ void LiftableWood_804A87A8::update() {
         JGeometry::TBox2f box = mBox;
         box.addPos(mPos.x, mPos.y);
         for (s32 i = 0; i < 4; i++) {
-            if (isPlayerActive_8023F264(i) && fn_80236E3C(i) && fn_80239C00(i, &box, getField_0x4())) {
+            if (isPlayerActive_8023F264(i) && fn_80236E3C(i) && fn_80239C00(i, &box, mLayer_0x4)) {
                 JGeometry::TVec3f* playerPos = getPlayerPos_8023E724(i);
                 f32 px = playerPos->x;
                 f32 py = playerPos->y;
@@ -94,9 +96,9 @@ void LiftableWood_804A87A8::update() {
             gBgRewrite_8053AC98->fn_8029D8F0(&JGeometry::TVec3f(mPos.x - 8.0f, mPos.y, mPos.z), getField_0x4(), getField_0x244(), 0);
             mState = 3;
             if (field_0x248[0] == 'u') {
-                mEmitter230 = spawnEmitter_8013CC50(getField_0x4(), &JGeometry::TVec3f(mPos.x, mPos.y, mPos.z), 0x280, 0, 0, NULL, NULL, true, 1.0f);
+                mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(mPos.x, mPos.y, mPos.z), 0x280, 0, 0, NULL, NULL, true, 1.0f);
             } else {
-                mEmitter230 = spawnEmitter_8013CC50(getField_0x4(), &JGeometry::TVec3f(mPos.x, mPos.y, mPos.z), 0x27F, 0, 0, NULL, NULL, true, 1.0f);
+                mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(mPos.x, mPos.y, mPos.z), 0x27F, 0, 0, NULL, NULL, true, 1.0f);
             }
             mTimer240 = 50;
         }

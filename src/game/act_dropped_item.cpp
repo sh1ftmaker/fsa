@@ -74,7 +74,7 @@ void DroppedItem_804A8C80::init() {
             field_0x234 = 0;
         }
         if (field_0x234 == 3) {
-            if (viewLayerFlag(getField_0x4())) {
+            if (viewLayerFlag(mLayer_0x4)) {
                 s32 r = randInt_801CD664(2) + 1;
                 mVel_0x3c = JGeometry::TVec3f(0.0f, -(f32)r, 0.0f);
             } else {
@@ -82,7 +82,7 @@ void DroppedItem_804A8C80::init() {
                 mVel_0x3c = JGeometry::TVec3f(0.0f, 0.0f, (f32)r);
             }
         } else {
-            if (viewLayerFlag(getField_0x4())) {
+            if (viewLayerFlag(mLayer_0x4)) {
                 s32 z = randInt_801CD664(3) + 1;
                 s32 x = randInt_801CD664(5) - 2;
                 mVel_0x3c = JGeometry::TVec3f(x * 0.5f, 0.0f, (f32)z);
