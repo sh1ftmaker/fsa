@@ -65,8 +65,8 @@ static inline void setViewBit(s32 bit) {
 // Message ids by the spawner's bits 8-11 (field_0x258).
 static u32 lbl_804A3740[] = {0x2D6, 0x2F0, 0x2F1, 0x2F3, 0x2F7, 0x2F8, 0x2F9};
 
-// FIXME(shotgun): 97.40 %, scheduling+regalloc + reloc-name; behaviour drift.
-// Registers and instruction order still differ.
+// FIXME: 99.71 %, registers only: the switch bit in cases 0 and 2 (r28 in the
+// original, r30 here) and the floats of case 6's message box and position.
 void PrincessZeldaMotionObjectSpawner_804A375C::update() {
     s32 i;
     s32 dir = -1;
@@ -164,9 +164,11 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
         mState = 6;
         // fall through
     case 6: {
-        Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-        pos.set(mPos.x, mPos.y, mPos.z);
+        pos.x = mPos.x;
+        pos.y = mPos.y;
+        pos.z = mPos.z;
         pos.y -= 8.0f;
+        Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
         if (cam->mBlendBoxOn_0x840 == 0) {
             cam->mBlendBoxOn_0x840 = 1;
             cam->mBlendBox_0x844.i.x = cam->mBlendBox_0x844.f.x = pos.x;
@@ -183,8 +185,8 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
         JGeometry::TBox2f box;
         box.set(-64.0f, -64.0f, 64.0f, 64.0f);
         box.i.x += mHomePos.x;
-        box.f.x += mHomePos.x;
         box.i.y += mHomePos.y;
+        box.f.x += mHomePos.x;
         box.f.y += mHomePos.y;
         pos.zero();
         pos.y = -10.0f;
@@ -199,9 +201,11 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
         break;
     }
     case 7: {
-        Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-        pos.set(mPos.x, mPos.y, mPos.z);
+        pos.x = mPos.x;
+        pos.y = mPos.y;
+        pos.z = mPos.z;
         pos.y -= 8.0f;
+        Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
         if (cam->mBlendBoxOn_0x840 == 0) {
             cam->mBlendBoxOn_0x840 = 1;
             cam->mBlendBox_0x844.i.x = cam->mBlendBox_0x844.f.x = pos.x;
@@ -281,10 +285,10 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
     case 10:
         break;
     }
-    if (getField_0x234() > 0) {
+    if (field_0x234 > 0) {
         field_0x234--;
     }
-    if (getField_0x238() > 0) {
+    if (field_0x238 > 0) {
         field_0x238--;
     }
     if (field_0x23c > 0) {

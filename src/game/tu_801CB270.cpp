@@ -223,7 +223,7 @@ s32 fn_801CD398(s32 a, s32 b) {
                 count++;
             }
         }
-        return choices[(s32)(count * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
+        return choices[(s32)(gGameRoot_8053AAF8->mRandom.get_ufloat(count))];
     } else {
         s32 choices[2];
         s32* out = choices;

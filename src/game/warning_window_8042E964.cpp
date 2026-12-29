@@ -364,7 +364,7 @@ f32 WarningWindow_804B1634::fn_80430368(u8 noun, s32 count, char* out) {
     return 0.0f;
 }
 
-// FIXME(shotgun): 99.35 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.76 %, regalloc-only; behaviour clean.
 // WarningWindow_804B1634
 void WarningWindow_804B1634::fn_8042F6DC() {
     f32 w = field_0xb8[0] + 48.0f;
@@ -404,15 +404,15 @@ void WarningWindow_804B1634::fn_8042F6DC() {
 
     JGeometry::TVec2<s16> tcA[4];
     JGeometry::TVec2<s16> tcB[4];
-    s32 tx = tilesW << 8;
+    s32 repeat = tilesW << 8;
     for (s32 i = 0; i < 4; i++) {
         tcA[i] = field_0x38[0][i];
         tcB[i] = field_0x78[0][i];
     }
-    tcA[1].x = tx;
-    tcA[3].x = tx;
-    tcB[1].x = tx;
-    tcB[3].x = tx;
+    tcA[1].x = repeat;
+    tcA[3].x = repeat;
+    tcB[1].x = repeat;
+    tcB[3].x = repeat;
     static_cast<J2DPicture*>(field_0x10[0]->mPane)->setTexCoord(tcA);
     static_cast<J2DPicture*>(field_0x24[0]->mPane)->setTexCoord(tcB);
 
@@ -420,22 +420,22 @@ void WarningWindow_804B1634::fn_8042F6DC() {
         tcA[i] = field_0x38[1][i];
         tcB[i] = field_0x78[1][i];
     }
-    tcA[0].x = tx;
-    tcA[2].x = tx;
-    tcB[0].x = tx;
-    tcB[2].x = tx;
+    tcA[0].x = repeat;
+    tcA[2].x = repeat;
+    tcB[0].x = repeat;
+    tcB[2].x = repeat;
     static_cast<J2DPicture*>(field_0x10[1]->mPane)->setTexCoord(tcA);
     static_cast<J2DPicture*>(field_0x24[1]->mPane)->setTexCoord(tcB);
 
-    s32 ty = tilesH << 8;
+    repeat = tilesH << 8;
     for (s32 i = 0; i < 4; i++) {
         tcA[i] = field_0x38[2][i];
         tcB[i] = field_0x78[2][i];
     }
-    tcA[2].x = ty;
-    tcA[3].x = ty;
-    tcB[2].x = ty;
-    tcB[3].x = ty;
+    tcA[2].x = repeat;
+    tcA[3].x = repeat;
+    tcB[2].x = repeat;
+    tcB[3].x = repeat;
     static_cast<J2DPicture*>(field_0x10[2]->mPane)->setTexCoord(tcA);
     static_cast<J2DPicture*>(field_0x24[2]->mPane)->setTexCoord(tcB);
 
@@ -443,10 +443,10 @@ void WarningWindow_804B1634::fn_8042F6DC() {
         tcA[i] = field_0x38[3][i];
         tcB[i] = field_0x78[3][i];
     }
-    tcA[0].x = ty;
-    tcA[1].x = ty;
-    tcB[0].x = ty;
-    tcB[1].x = ty;
+    tcA[0].x = repeat;
+    tcA[1].x = repeat;
+    tcB[0].x = repeat;
+    tcB[1].x = repeat;
     static_cast<J2DPicture*>(field_0x10[3]->mPane)->setTexCoord(tcA);
     static_cast<J2DPicture*>(field_0x24[3]->mPane)->setTexCoord(tcB);
 
@@ -474,11 +474,10 @@ void WarningWindow_804B1634::fn_8042F6DC() {
             x += (field_0xb8[2] - field_0xc8 - field_0x8->search(0x0050776375723031ull)->getWidth()) / 2.0f +
                  (field_0xcc[1] - field_0xcc[0]);
         }
-        f32 curHeight = field_0x8->search(0x0050776375723031ull)->getHeight();
-        f32 ls1 = ((J2DTextBox*)field_0x8->search(0x0000005477743031ull))->getLineSpace();
         y += (field_0xd8[cursor] - (f32)field_0xe4 / 2.0f - 1.0f) *
                  ((J2DTextBox*)field_0x8->search(0x0000005477743031ull))->getLineSpace() +
-             (ls1 - curHeight) / 2.0f;
+             (((J2DTextBox*)field_0x8->search(0x0000005477743031ull))->getLineSpace() -
+              field_0x8->search(0x0050776375723031ull)->getHeight()) / 2.0f;
         field_0x8->search(0x0050776375723031ull)->move(x, y);
         field_0x8->search(0x0050776375723032ull)->move(x, y);
         f32 height1 = field_0x8->search(0x0050776375723031ull)->getHeight();

@@ -820,9 +820,8 @@ void Player_804A6F38::fn_80262188() {
     }
 }
 
-// FIXME: 99.86 %, regalloc-only; behaviour clean.
 // heldPlayer: the original passes the mHeldPlayer_0xd70 loaded at the function's entry
-// to fn_8023EFEC without reloading it (every later use reloads the field). Registers differ.
+// to fn_8023EFEC without reloading it (every later use reloads the field).
 // Update of state 0x19. Grabbing a player: follow it (its position moved to this
 // layer's view corner, raised 2; effect 0x28F once at height 10), let go when it
 // stops lifting; grabbing an actor: stay at field_0x300. Otherwise the player flies
@@ -853,9 +852,10 @@ void Player_804A6F38::fn_80261750() {
                 f32 x = box->i.x;
                 f32 y = box->i.y;
                 box = layerBox(mLayer_0x3b4);
-                JGeometry::TVec2f offset(box->i.x - x, box->i.y - y);
-                mPos.x += offset.x;
-                mPos.y += offset.y;
+                f32 x2 = box->i.x;
+                f32 y2 = box->i.y;
+                mPos.x += x2 - x;
+                mPos.y += y2 - y;
                 mPos.y += 2.0f;
                 mPos.z += 2.0f;
                 if (field_0x121c == 0 && !isPlayerBitSet(gGameRoot_8053AAF8, mPlayerNo_0x4) && !fn_80234BC0(mHeldPlayer_0xd70)
@@ -877,9 +877,7 @@ void Player_804A6F38::fn_80261750() {
                         }
                     }
                     if (!fn_8022BC38(mHeldPlayer_0xd70, fn_8023E190(mHeldPlayer_0xd70), fn_8023E2A0(mHeldPlayer_0xd70))) {
-                        mDestPos_0xcd4 = mPos;
-                        mRespawnPos_0xcbc = mDestPos_0xcd4;
-                        field_0xd1c = mRespawnPos_0xcbc;
+                        field_0xd1c = mRespawnPos_0xcbc = mDestPos_0xcd4 = mPos;
                         mDestPos_0xcd4.z = 0.0f;
                         mRespawnPos_0xcbc.z = 0.0f;
                         field_0xd1c.z = 0.0f;

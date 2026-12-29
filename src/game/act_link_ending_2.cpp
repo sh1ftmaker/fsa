@@ -103,7 +103,7 @@ void Link2Ending_804AE338::init() {
     }
 }
 
-// FIXME(shotgun): 99.00 %, scheduling+regalloc + reloc-name; behaviour drift.
+// FIXME(shotgun): 99.06 %, scheduling+regalloc + reloc-name; behaviour drift.
 void Link2Ending_804AE338::update() {
     if (field_0x234 != 0) {
         field_0x234--;
@@ -118,8 +118,9 @@ void Link2Ending_804AE338::update() {
     JGeometry::TVec3f pos;
     s32 i;
     s32 live = 0;
-    JGeometry::TVec3f center((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
-                             (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
+    s32 width = JUTVideo::getManager()->getFbWidth();
+    s32 height = JUTVideo::getManager()->getEfbHeight();
+    JGeometry::TVec3f center(width / 2.0f, height / 2.0f, 0.0f);
     for (i = 0; i < 20; i++) {
         if (field_0x258[i] != NULL) {
             live++;
@@ -222,13 +223,9 @@ void Link2Ending_804AE338::update() {
             box = sAreas[area];
             bool inside;
             do {
-                f32 y = randInt_801CD664(0x1A2);
-                f32 x = randInt_801CD664(0x242);
-                p.y = y;
-                p.z = 0.0f;
-                p.x = x;
+                p.set((f32)randInt_801CD664(0x242), (f32)randInt_801CD664(0x1A2), 0.0f);
                 inside = false;
-                if (x >= box.i.x && y >= box.i.y && x < box.f.x && y < box.f.y) {
+                if (p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y) {
                     inside = true;
                 }
             } while (!inside);

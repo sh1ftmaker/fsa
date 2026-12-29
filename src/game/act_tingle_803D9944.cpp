@@ -286,12 +286,12 @@ void Tingle_804B0478::update() {
     }
 }
 
-// FIXME(shotgun): 93.86 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.55 %, regalloc: the field_0x260 pointer and id swap r30/r31; behaviour clean.
 void Tingle_804B0478::draw() {
-    int i;
     if (field_0x248 != 0) {
         return;
     }
+    s32 id;
     s32 base = 0x34c;
     if (fn_80237060(0) >= 2) {
         base = 0x364;
@@ -300,13 +300,14 @@ void Tingle_804B0478::draw() {
         f32 x = mPos.x;
         f32 y = mPos.y;
         f32 z = mPos.z;
-        for (i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             if (getPlayerLayer_8023DE58(i) >= 8) {
-                s32 id = base + field_0x24c;
                 mPos.x = field_0x260[i].x;
                 mPos.y = field_0x260[i].y;
                 mPos.z = field_0x260[i].z;
-                showGbaSprite_803075AC(i - 0x22b, getPlayerLayer_8023DE58(i), &mPos, id, false, 2, -1, true, 0, 1);
+                id = base + field_0x24c;
+                s32 layer = getPlayerLayer_8023DE58(i);
+                showGbaSprite_803075AC(i - 0x22b, layer, &mPos, id, false, 2, -1, true, 0, 1);
             }
         }
         mPos.x = x;

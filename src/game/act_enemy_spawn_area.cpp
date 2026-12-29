@@ -10,8 +10,6 @@ static u32 lbl_804A2C80[] = {
     'SLR1', 0x00, 'SLR1', 0x06, 'STAL', 0x04, 'STAL', 0x14, 'KETH', 0x100, 'KETH', 0x110,
 };
 
-// Registers only: the -1 for mSerials and the final zero for mState are in swapped registers (r0/r4).
-// FIXME: 98.45 %, regalloc-only; behaviour clean.
 void EnemySpawnArea_804A2CB0::init() {
     field_0x28c = 0;
     field_0x290 = 0;
@@ -19,12 +17,12 @@ void EnemySpawnArea_804A2CB0::init() {
     mTimer0 = 0;
     mTimer1 = 0;
     mTimer2 = 0;
-    s32 idx = (mSpawnParam_0x90 & 0xFF) * 2;
+    u32 i = (mSpawnParam_0x90 & 0xFF) * 2;
     mEnemyId = 0;
     mEnemyParam = 0;
     if ((mSpawnParam_0x90 & 0xFF) != 0xFF) {
-        mEnemyId = lbl_804A2C80[idx];
-        mEnemyParam = lbl_804A2C80[idx + 1];
+        mEnemyId = lbl_804A2C80[i];
+        mEnemyParam = lbl_804A2C80[i + 1];
     }
     if (((mSpawnParam_0x90 >> 8) & 0xF) == 0) {
         mMode = 0;
@@ -35,22 +33,9 @@ void EnemySpawnArea_804A2CB0::init() {
     if (mCount == 0) {
         mCount = 3;
     }
-    // Written out: a for loop is unrolled too but leaves a dead cmpwi 15/bge guard (88.4% vs 92.2%).
-    mSerials[0] = -1;
-    mSerials[1] = -1;
-    mSerials[2] = -1;
-    mSerials[3] = -1;
-    mSerials[4] = -1;
-    mSerials[5] = -1;
-    mSerials[6] = -1;
-    mSerials[7] = -1;
-    mSerials[8] = -1;
-    mSerials[9] = -1;
-    mSerials[10] = -1;
-    mSerials[11] = -1;
-    mSerials[12] = -1;
-    mSerials[13] = -1;
-    mSerials[14] = -1;
+    for (i = 0; i < 15; i++) {
+        mSerials[i] = -1;
+    }
     mState = 0;
 }
 

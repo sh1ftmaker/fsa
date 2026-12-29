@@ -46,6 +46,16 @@ static inline void stepFrame(ForceLike_8049C578* self) {
     }
 }
 
+// The kind of a Force Gem: the low byte of its spawn bits while field_0x94 is 0 or 3, else -1
+// (the same helper as in game/tu_801CB270.cpp).
+static inline s32 forceGemKind(ActorBase_804A5770* actor) {
+    s32 kind = -1;
+    if (actor->field_0x94 == 0 || actor->field_0x94 == 3) {
+        kind = actor->mSpawnParam_0x90 & 0xFF;
+    }
+    return kind;
+}
+
 void ForceLike_8049C578::init() {
     mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
     mMapBox_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
@@ -77,7 +87,7 @@ ForceLike_8049C578::~ForceLike_8049C578() {
     }
 }
 
-// FIXME(shotgun): 99.56 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME(shotgun): 99.83 %, regalloc-only (r4/r5 swapped in two random-number runs); behaviour clean.
 void ForceLike_8049C578::update() {
     f32 dist = 0.0f;
     u16 angle = 0;
@@ -156,10 +166,7 @@ void ForceLike_8049C578::update() {
                 field_0x23e = (s32)(JMath::atanTable_.atan2_(pos.x - mPos.x, pos.y - mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 if (distSq < 25.0f) {
                     ActorBase_804A5770* target = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
-                    s32 idx = -1;
-                    if (target->field_0x94 == 0 || target->field_0x94 == 3) {
-                        idx = target->mSpawnParam_0x90 & 0xFF;
-                    }
+                    s32 idx = forceGemKind(target);
                     if (idx != -1) {
                         field_0x244 += lbl_8049C558[idx];
                         target = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
@@ -170,7 +177,7 @@ void ForceLike_8049C578::update() {
                     }
                 }
             } else if ((field_0x24c & 0xF) == 0) {
-                field_0x23e = (field_0x23e + (s32)(32768.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1())) - 0x4000;
+                field_0x23e += (s32)(32768.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) - 0x4000;
             }
         }
         mPos.x += 0.3f * JMath::sincosTable_.sinShort(field_0x23e);

@@ -221,7 +221,7 @@ static const s32 lbl_8046D7F8[4] = {16, -16, 0, 0};
 void Door_804A8D88::update() {
     s32 layer;
     s32 i;
-    JGeometry::TVec2f pos(field_0x258.x, field_0x258.y);
+    const JGeometry::TVec2f& pos = JGeometry::TVec2f(field_0x258.x, field_0x258.y);
     s32 cell = getCellIndex_80226BC4(&pos, mLayer_0x4);
     s32 state = field_0x230;
     switch (state) {
@@ -254,7 +254,7 @@ void Door_804A8D88::update() {
                     }
                 }
                 if (field_0x234 == 2 || field_0x234 == 4) {
-                    JGeometry::TVec2f pos2(field_0x258.x + lbl_8046D7E8[field_0x238], field_0x258.y + lbl_8046D7F8[field_0x238]);
+                    const JGeometry::TVec2f& pos2 = JGeometry::TVec2f(field_0x258.x + lbl_8046D7E8[field_0x238], field_0x258.y + lbl_8046D7F8[field_0x238]);
                     s32 cell2 = getCellIndex_80226BC4(&pos2, mLayer_0x4);
                     if (field_0x234 == 2) {
                         gBgRewrite_8053AC98->writeTilePair_8029DEBC(mLayer_0x4 + upper, cell2, (field_0x238 >> 1) & 1, lbl_8046D718[field_0x238][0], lbl_8046D718[field_0x238][1]);
@@ -283,7 +283,7 @@ void Door_804A8D88::update() {
                     }
                 }
                 if (field_0x234 == 2) {
-                    JGeometry::TVec2f pos2(field_0x258.x + lbl_8046D7E8[field_0x238], field_0x258.y + lbl_8046D7F8[field_0x238]);
+                    const JGeometry::TVec2f& pos2 = JGeometry::TVec2f(field_0x258.x + lbl_8046D7E8[field_0x238], field_0x258.y + lbl_8046D7F8[field_0x238]);
                     s32 cell2 = getCellIndex_80226BC4(&pos2, mLayer_0x4);
                     gBgRewrite_8053AC98->writeFourTiles_8029DD50(
                         mLayer_0x4 + upper, cell2, (field_0x238 & 0x2) >> 1,
@@ -308,7 +308,7 @@ void Door_804A8D88::update() {
                     }
                 }
                 if (field_0x234 == 2) {
-                    JGeometry::TVec2f pos2(field_0x258.x + lbl_8046D7E8[field_0x238], field_0x258.y + lbl_8046D7F8[field_0x238]);
+                    const JGeometry::TVec2f& pos2 = JGeometry::TVec2f(field_0x258.x + lbl_8046D7E8[field_0x238], field_0x258.y + lbl_8046D7F8[field_0x238]);
                     cell = getCellIndex_80226BC4(&pos2, mLayer_0x4);
                     gBgRewrite_8053AC98->writeTileRun_8029DB2C(mLayer_0x4, cell, (field_0x238 >> 1) & 1, lbl_8046D758[field_0x238][0], lbl_8046D758[field_0x238][1], lbl_8046D758[field_0x238][2], lbl_8046D758[field_0x238][3], lbl_8046D758[field_0x238][4], lbl_8046D758[field_0x238][5]);
                     gBgRewrite_8053AC98->writeTileRun_8029DB2C(mLayer_0x4 + upper, cell, (field_0x238 >> 1) & 1, lbl_8046D758[field_0x238][0], lbl_8046D758[field_0x238][1], lbl_8046D758[field_0x238][2], lbl_8046D758[field_0x238][3], lbl_8046D758[field_0x238][4], lbl_8046D758[field_0x238][5]);
@@ -593,6 +593,15 @@ void Door_804A8D88::update() {
             if (!isScreenFlagSet_0x34()) {
                 field_0x230 = 4;
             }
+            break;
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
             break;
         }
         break;

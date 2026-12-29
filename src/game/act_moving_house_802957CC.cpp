@@ -825,8 +825,6 @@ void MovingHouse_804A7AE0::fn_80298C18() {
     }
 }
 
-// FIXME(shotgun): 95.45 %, scheduling+regalloc; behaviour clean.
-// still differs: order of the pos.x/pos.y stores against the mSpawnParam_0x90 load
 void MovingHouse_804A7AE0::fn_80298978() {
     for (s32 i = 0; i < mSerialCountA; i++) {
         Warp_804A6DC8* warp = (Warp_804A6DC8*)getActorManager_801F856C()->findActorBySerial_801F666C(mSerialsA[i]);
@@ -839,9 +837,9 @@ void MovingHouse_804A7AE0::fn_80298978() {
         } else {
             for (s32 k = 0; k < 4; k++) {
                 JGeometry::TVec3f pos = warp->field_0x238;
-                pos.x = 8.0f * ((k & 1) > 0) - 4.0f + pos.x;
-                pos.y = 8.0f * ((k & 2) > 0) - 4.0f + pos.y;
                 s32 kind = warp->mSpawnParam_0x90 & 0x7F;
+                pos.x += 8.0f * ((k & 1) > 0) - 4.0f;
+                pos.y += 8.0f * ((k & 2) > 0) - 4.0f;
                 if (kind == 0 || kind == 3) {
                     pos.y += -16.0f;
                 } else if (kind == 1 || kind == 2) {

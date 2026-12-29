@@ -187,20 +187,22 @@ void Vulture_804A4230::setState_801C0438(s32 state) {
     mState = state;
 }
 
+// getTileCollisionCodeAlt_802265FC reads only (x, y); the original passes an 8-byte TVec2f slot (EnemyBase.h, isPathBlocked_801CFA70).
+static inline u16 probeTileAt(f32 x, f32 y, s32 layer) {
+    JGeometry::TVec2f point(x, y);
+    return getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&point, layer);
+}
+
 inline bool Vulture_804A4230::isAboveTile2() {
     bool hit = false;
     if (viewLayerFlag(mLayer_0x4)) {
-        JGeometry::TVec2f point(mPos.x, 8.0f + (mPos.y - mPos.z));
-        // getTileCollisionCodeAlt_802265FC reads only (x, y); the original passes this 8-byte TVec2f slot (EnemyBase.h, isPathBlocked_801CFA70).
-        if (getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&point, mLayer_0x4) == 2) {
+        if (probeTileAt(mPos.x, 8.0f + (mPos.y - mPos.z), mLayer_0x4) == 2) {
             hit = true;
         }
     }
     return hit;
 }
 
-// FIXME: 98.78 %, scheduling+regalloc; behaviour drift.
-// Same instructions; registers (r29/r30) and the order of a few loads/stores differ.
 void Vulture_804A4230::updateState_0x90(u8 mapHit) {
     switch (mState) {
     case 0:

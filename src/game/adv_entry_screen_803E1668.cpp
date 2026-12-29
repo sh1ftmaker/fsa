@@ -2031,7 +2031,7 @@ void AdvEntryScreen_804B0B00::fn_803E6A2C() {
 
 void AdvEntryScreen_804B0B00::fn_803E6A28() {}
 
-// FIXME: 99.22 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.34 %, scheduling+regalloc; behaviour clean.
 // Registers only: the loop's table pointers / the lit alpha sit in other
 // registers.
 // Draws states 2-4 (the player-count menu, mScreen): the cursor
@@ -2040,7 +2040,9 @@ void AdvEntryScreen_804B0B00::fn_803E6A28() {}
 // (field_0x1bc) bounces with field_0x254[0] and shows its lit version at
 // 80 * the fade; the others show the plain one.
 void AdvEntryScreen_804B0B00::fn_803E64A0() {
+    f32 offset;
     f32 alpha;
+    f32 lit;
     f32 t;
     if (field_0x1d4 != 4) {
         if (field_0x1e0[0] < 30) {
@@ -2069,19 +2071,19 @@ void AdvEntryScreen_804B0B00::fn_803E64A0() {
     } else {
         bounce = 0;
     }
-    f32 lit = 80.0f * t;
-    f32 offset = 5.0f * (f32)(bounce * bounce) / 25.0f;
+    lit = 80.0f * t;
+    offset = 5.0f * (f32)(bounce * bounce) / 25.0f;
     for (s32 i = 0; i < 4; i++) {
         if (i == field_0x1bc) {
             f32 x = mScreen->search(lbl_80478818[i])->getBounds()->i.x;
             mScreen->search(lbl_80478818[i])->move(x, field_0x110[i] + offset);
             if (i == 0) {
-                x = mScreen->search('Pscuro02')->getBounds()->i.x;
+                f32 x = mScreen->search('Pscuro02')->getBounds()->i.x;
                 mScreen->search('Pscuro02')->move(x, field_0x1a0 + offset);
             } else {
                 f32 top = mScreen->search(lbl_80478818[0])->getBounds()->i.y;
                 f32 y = field_0x1a0 + mScreen->search(lbl_80478818[i])->getBounds()->i.y - top;
-                x = mScreen->search('Pscuro02')->getBounds()->i.x;
+                f32 x = mScreen->search('Pscuro02')->getBounds()->i.x;
                 mScreen->search('Pscuro02')->move(x, y);
             }
             mScreen->search(lbl_80478838[i])->hide();

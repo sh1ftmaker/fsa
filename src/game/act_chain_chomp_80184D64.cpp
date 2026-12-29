@@ -53,16 +53,12 @@ void ChainChomp_804A18E0::init() {
 }
 
 // 0x80184FC0.
-// FIXME(shotgun): 99.34 %, scheduling+regalloc; behaviour near.
+// FIXME(shotgun): 99.41 %, scheduling+regalloc; behaviour near.
 void ChainChomp_804A18E0::update() {
     f32 dx;
     f32 x0;
-    f32 box80_ix = mMapBox_0x80.i.x;
-    f32 box80_iy = mMapBox_0x80.i.y;
-    f32 box80_fx = mMapBox_0x80.f.x;
-    f32 box80_fy = mMapBox_0x80.f.y;
-    f32 posY = mPos.y;
-    f32 posX = mPos.x;
+    JGeometry::TBox2f box(mMapBox_0x80);
+    JGeometry::TVec2f pos(mPos.x, mPos.y);
     f32 outDist = 0.0f;
     s32 outDir = -1;
     JGeometry::TVec3f diff;
@@ -419,14 +415,14 @@ void ChainChomp_804A18E0::update() {
         }
         break;
     case 9: {
-        x0 = box80_ix + posX;
-        f32 x1 = box80_fx + posX;
-        f32 y0 = box80_iy + posY;
-        f32 y1 = box80_fy + posY;
+        box.i.x += pos.x;
+        box.f.x += pos.x;
+        box.i.y += pos.y;
+        box.f.y += pos.y;
         // getTileCollisionCodeAlt_802265FC reads only x and y: the original passes an 8-byte point.
         JGeometry::TVec2f center;
-        center.x = 0.5f * (x0 - x1) + x1;
-        center.y = 0.5f * (y0 - y1) + y1;
+        center.x = 0.5f * (box.i.x - box.f.x) + box.f.x;
+        center.y = 0.5f * (box.i.y - box.f.y) + box.f.y;
         if (getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&center, mLayer_0x4) == 0xC || isOutsideView_801F6758(-16.0f, &mPos, mLayer_0x4)) {
             if (field_0x258 == 0) {
                 field_0x258 = 1;

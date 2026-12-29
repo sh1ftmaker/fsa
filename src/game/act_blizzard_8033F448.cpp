@@ -21,16 +21,13 @@ void Blizzard_804AC388::init() {
     field_0x23c = false;
 }
 
-// FIXME: 99.13 %, regalloc-only; behaviour clean.
-// FIXME: regalloc-only. The spawned flag is r28 and the second and third loop
-// counter r29 in the original, the reverse here.
 void Blizzard_804AC388::update() {
     s32 i;
     bool spawned = false;
     if (field_0x23c == true) {
         getGameView_802D6A9C()->fn_802D9FF4(field_0x234, field_0x238);
         gGameRoot_8053AAF8->fn_80136798(16, 1);
-        for (i = 0; i < 4; i++) {
+        for (s32 i = 0; i < 4; i++) {
             fn_8023764C(i, getPlayerMaxLife_80237810(i) - 4);
             fn_8022CA6C(i, 0, true);
         }

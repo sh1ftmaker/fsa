@@ -247,21 +247,22 @@ static void putScoreDigit(const Score_804AF4C0* self, const JGeometry::TVec3f& p
 
 // Digits are drawn left to right; the middle digit of a 3-digit value is drawn at mPos itself.
 #define SCORE_2(a, b) \
-    putScoreDigit(this, JGeometry::TVec3f(mPos.x - 5.0f, mPos.y, mPos.z), a, fade); \
-    putScoreDigit(this, JGeometry::TVec3f(5.0f + mPos.x, mPos.y, mPos.z), b, fade)
+    putScoreDigit(this, JGeometry::TVec3f(mPos.x - halfWidth, mPos.y, mPos.z), a, fade); \
+    putScoreDigit(this, JGeometry::TVec3f(mPos.x + halfWidth, mPos.y, mPos.z), b, fade)
 #define SCORE_3(a, b, c) \
-    putScoreDigit(this, JGeometry::TVec3f(mPos.x - 10.0f, mPos.y, mPos.z), a, fade); \
+    putScoreDigit(this, JGeometry::TVec3f(mPos.x - width, mPos.y, mPos.z), a, fade); \
     putScoreDigit(this, mPos, b, fade); \
-    putScoreDigit(this, JGeometry::TVec3f(10.0f + mPos.x, mPos.y, mPos.z), c, fade)
+    putScoreDigit(this, JGeometry::TVec3f(mPos.x + width, mPos.y, mPos.z), c, fade)
 #define SCORE_4(a, b, c, d) \
-    putScoreDigit(this, JGeometry::TVec3f(mPos.x - 5.0f - 10.0f, mPos.y, mPos.z), a, fade); \
-    putScoreDigit(this, JGeometry::TVec3f(mPos.x - 5.0f, mPos.y, mPos.z), b, fade); \
-    putScoreDigit(this, JGeometry::TVec3f(5.0f + mPos.x, mPos.y, mPos.z), c, fade); \
-    putScoreDigit(this, JGeometry::TVec3f(10.0f + (5.0f + mPos.x), mPos.y, mPos.z), d, fade)
+    putScoreDigit(this, JGeometry::TVec3f(mPos.x - halfWidth - width, mPos.y, mPos.z), a, fade); \
+    putScoreDigit(this, JGeometry::TVec3f(mPos.x - halfWidth, mPos.y, mPos.z), b, fade); \
+    putScoreDigit(this, JGeometry::TVec3f(mPos.x + halfWidth, mPos.y, mPos.z), c, fade); \
+    putScoreDigit(this, JGeometry::TVec3f(mPos.x + halfWidth + width, mPos.y, mPos.z), d, fade)
 
-// FIXME: 98.60 %, scheduling+regalloc; behaviour drift.
 void Score_804AF4C0::fn_80391F58() {
     f32 fade = 255.0f * ((f32)mTimer / 90.0f);
+    f32 halfWidth = 5.0f;
+    f32 width = 10.0f;
     switch (mValue) {
     case 0: putScoreDigit(this, mPos, 1, fade); break;
     case 1: putScoreDigit(this, mPos, 5, fade); break;

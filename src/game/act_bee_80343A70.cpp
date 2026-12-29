@@ -38,11 +38,9 @@ void Bee_804AC600::init() {
 
 // The six trailing pieces fly off the head in a ring (update, states 0).
 static inline void spreadPieces(Bee_804AC600* self) {
-    s32 shift = 0x10000;
     for (s32 i = 1; i < 7; i++) {
         self->field_0x2f8[i] = self->field_0x2f8[0];
-        self->field_0x294[i] = shift / 6;
-        shift += 0x10000;
+        self->field_0x294[i] = (i << 16) / 6;
         self->field_0x2f8[i].x += 3.0f * JMath::sincosTable_.sinShort(self->field_0x294[i]);
         self->field_0x2f8[i].y += 3.0f * JMath::sincosTable_.cosShort(self->field_0x294[i]);
     }
@@ -91,7 +89,6 @@ static inline s32 findNearestBomb(Bee_804AC600* self) {
 }
 
 // 0x80343D90.
-// FIXME(shotgun): 99.82 %, scheduling+regalloc; behaviour clean.
 void Bee_804AC600::update() {
     s32 serial;
     JGeometry::TVec3f diff;

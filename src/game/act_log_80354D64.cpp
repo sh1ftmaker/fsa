@@ -92,13 +92,14 @@ void Log_804ACD70::init() {
     mEmitter2e0 = NULL;
 }
 
-// FIXME(shotgun): 97.73 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.95 %, regalloc only: f30/f31 are swapped in the second and third isMotionless() tests.
 void Log_804ACD70::update() {
     JGeometry::TBox2f box(mMapBox_0x80);
     box.i.x += mPos.x;
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
+    s32 count;
     switch (field_0x230) {
     case 0: {
         fn_80239914(&box, getField_0x4(), mSerial);
@@ -157,7 +158,7 @@ void Log_804ACD70::update() {
                 }
             }
             if (field_0x2d0 != -1) {
-                s32 count = 0;
+                count = 0;
                 if (field_0x244[field_0x2d0] >= 4) {
                     for (s32 i = 0; i < 4; i++) {
                         if (field_0x234[i] == field_0x2d0 && !fn_8023E8F0(i)) {
@@ -212,8 +213,7 @@ void Log_804ACD70::update() {
                 JGeometry::TVec3f cur(*getPlayerPos_8023E724(i));
                 JGeometry::TVec3f prev(field_0x268[i].field_0x4);
                 if (field_0x268[i].field_0x0 == 0) {
-                    if (JGeometry::TUtil<f32>::sqrt((cur.x - prev.x) * (cur.x - prev.x) +
-                                                    (cur.y - prev.y) * (cur.y - prev.y)) > 2.0f) {
+                    if (JGeometry::TUtil<f32>::sqrt(planarDistSq(cur, prev)) > 2.0f) {
                         const JGeometry::TVec3f& d = prev - cur;
                         fn_8023DFF4(i, &d);
                     }
@@ -223,9 +223,9 @@ void Log_804ACD70::update() {
                     out++;
                 }
             }
-            pushers[0].add(pushers[1]);
-            pushers[0].add(pushers[2]);
-            pushers[0].add(pushers[3]);
+            for (i = 1; i < 4; i++) {
+                pushers[0].add(pushers[i]);
+            }
             pushers[0].scale(0.25f);
             if (pushers[0].z > 0.0f) {
                 mPos.set(pushers[0]);

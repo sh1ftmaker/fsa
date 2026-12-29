@@ -100,7 +100,16 @@ inline void HammerShopMinigame_8049C858::facePlayer_inline() {
     }
 }
 
-// FIXME(shotgun): 99.85 %, regalloc-only; behaviour near.
+// Inlined once, in update(); the original's register allocation is the only evidence for it. The name is ours.
+static inline void inl_800FF6F8(HammerShopMinigame_8049C858* game, s32 chosen) {
+    for (s32 i = 0; i < 4; i++) {
+        game->field_0x28c[i] = fn_802373EC(i);
+        game->field_0x29c[i] = fn_8023725C(i);
+        fn_802372F8(i, 0, 1);
+    }
+    fn_802372F8(chosen, 5, 1);
+}
+
 void HammerShopMinigame_8049C858::update() {
     JGeometry::TVec3f msgPos = mPos;
     s32 i;
@@ -161,13 +170,7 @@ void HammerShopMinigame_8049C858::update() {
                     fn_803894BC(field_0x240, field_0x284 + 1);
                     fn_8038938C(field_0x240, field_0x260);
                     fn_8038470C(field_0x240, 0x26C);
-                    s32 chosen = field_0x284;
-                    for (s32 i = 0; i < 4; i++) {
-                        field_0x28c[i] = fn_802373EC(i);
-                        field_0x29c[i] = fn_8023725C(i);
-                        fn_802372F8(i, 0, 1);
-                    }
-                    fn_802372F8(chosen, 5, 1);
+                    inl_800FF6F8(this, field_0x284);
                     field_0x230 = 3;
                     field_0x248 = 0;
                 }

@@ -300,6 +300,7 @@ void Quicksand_804A6270::fn_80211C94() {
 #pragma auto_inline reset
 
 inline bool Quicksand_804A6270::isTriggered() {
+    s32 viewBit;
     bool trigger = false;
     switch (field_0x2ac) {
     case 1:
@@ -309,19 +310,16 @@ inline bool Quicksand_804A6270::isTriggered() {
         }
         break;
     case 2:
-    case 3: {
-        s32 viewBit = field_0x2b0;
+    case 3:
+        viewBit = field_0x2b0;
         if (viewBit != 0 && getGameView_802D6A9C()->isScreenFlagSet_802D800C(viewBit)) {
             trigger = true;
         }
         break;
     }
-    }
     return trigger;
 }
 
-// FIXME: 99.93 %, regalloc-only; behaviour drift.
-// FIXME: regalloc-only (r29/r30 swapped in inlined releaseView).
 void Quicksand_804A6270::updateState_0x90(u8 mapHit) {
     fn_80211EB0();
     fn_80211C94();

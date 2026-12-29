@@ -144,16 +144,18 @@ static inline int collisionCodeAt(const V* pos, int layer) {
 }
 
 // The corner of cell `index` (the inverse of getCellIndexVec3_80226AE0); z is cleared.
-// FIXME(shotgun): 84.33 %, scheduling+regalloc; behaviour clean.
 void cellToPos_80226CA8(s32 index, s32 layer, JGeometry::TVec3f* out) {
     JGeometry::TVec3f p = *out;
     GameView_804A9950* view = getGameView_802D6A9C();
     const JGeometry::TBox2f* src = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
-    s32 yOff = ((index >> 1) & 0x100) + (index & 0xF0);
-    s32 xOff = (index & 0x100) + ((index & 0xF) << 4);
+    s32 x, y;
+    y = (index >> 1) & 0x100;
+    y += index & 0xF0;
+    x = index & 0x100;
+    x += (index & 0xF) << 4;
     JGeometry::TBox2f box;
     box = *src;
-    p.set((f32)xOff + box.i.x, (f32)yOff + box.i.y, 0.0f);
+    p.set((f32)x + box.i.x, (f32)y + box.i.y, 0.0f);
     *out = p;
 }
 

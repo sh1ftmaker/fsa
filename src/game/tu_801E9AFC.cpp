@@ -27,7 +27,7 @@ int fn_801EA8C0(const void* a, const void* b);
 static const u32 lbl_80469C78[4] = {'FIRE', 'BLZE', 'BMTY', 'NULL'};
 
 inline void cls_801E9B54::drawOutlines() {
-    for (s32 i = 0, n = field_0x60; i < n; i++) {
+    for (s32 i = 0; i < field_0x60; i++) {
         if (field_0x0[i].actor != NULL) {
             field_0x0[i].actor->fn_801E8080();
         }
@@ -35,13 +35,43 @@ inline void cls_801E9B54::drawOutlines() {
 }
 
 inline void cls_801E9B54::drawSprites() {
-    for (s32 i = 0, n = getField_0x60(); i < n; i++) {
+    for (s32 i = 0; i < field_0x60; i++) {
         if (field_0x0[i].actor != NULL) {
             field_0x0[i].actor->fn_801E801C();
         }
     }
-    for (s32 i = 0, n = field_0x74; i < n; i++) {
+    for (s32 i = 0; i < field_0x74; i++) {
         s32 serial = field_0x64[i];
+        if (serial >= 0) {
+            ActorBase_804A5770* actor = actorBySerial(serial);
+            if (actor != NULL) {
+                ((IronPot_804A5418*)actor)->fn_801E6DE8();
+            }
+        }
+    }
+}
+
+// The two-element pass reads each count once; the single-element pass (the members above)
+// reads it again on every iteration.
+static inline void drawSlotOutlines(const Slot_801E9B54* slots, s32 count) {
+    for (s32 i = 0; i < count; i++) {
+        if (slots[i].actor != NULL) {
+            slots[i].actor->fn_801E8080();
+        }
+    }
+}
+
+static inline void drawSlotSprites(const Slot_801E9B54* slots, s32 count) {
+    for (s32 i = 0; i < count; i++) {
+        if (slots[i].actor != NULL) {
+            slots[i].actor->fn_801E801C();
+        }
+    }
+}
+
+static inline void drawSerialSprites(const s32* serials, s32 count) {
+    for (s32 i = 0; i < count; i++) {
+        s32 serial = serials[i];
         if (serial >= 0) {
             ActorBase_804A5770* actor = actorBySerial(serial);
             if (actor != NULL) {
@@ -217,8 +247,8 @@ void cls_801E9AFC::fn_801EA108(const JGeometry::TVec2f* pos, s16 angle, f32 z) {
     drawQuadVertex(center, left, bottom, rot, z, s0, 1.0f);
 }
 
-// FIXME: 97.63 %, scheduling+regalloc; behaviour clean.
-// Same instructions as the original; registers and order still differ.
+// FIXME: 99.68 %, regalloc-only; behaviour clean.
+// Only the registers of some loop counts, indices and the selected element differ.
 void cls_801E9AFC::fn_801E9C74() {
     u8 both = getGameView_802D6A9C()->isInTransition_802DCD0C();
     u8 outlines;
@@ -255,8 +285,8 @@ void cls_801E9AFC::fn_801E9C74() {
         GXSetAlphaCompare(GX_EQUAL, 0xFF, GX_AOP_AND, GX_ALWAYS, 0);
         if (outlines) {
             if (both) {
-                field_0x0[0].drawOutlines();
-                field_0x0[1].drawOutlines();
+                drawSlotOutlines(field_0x0[0].field_0x0, field_0x0[0].field_0x60);
+                drawSlotOutlines(field_0x0[1].field_0x0, field_0x0[1].field_0x60);
             } else {
                 field_0x0[field_0xf0].drawOutlines();
             }
@@ -268,8 +298,10 @@ void cls_801E9AFC::fn_801E9C74() {
             GXLoadTlut(&field_0x154[2], GX_TLUT0);
             GXLoadTexObj(&field_0xf4[2], GX_TEXMAP0);
             if (both) {
-                field_0x0[0].drawSprites();
-                field_0x0[1].drawSprites();
+                drawSlotSprites(field_0x0[0].field_0x0, field_0x0[0].field_0x60);
+                drawSerialSprites(field_0x0[0].field_0x64, field_0x0[0].field_0x74);
+                drawSlotSprites(field_0x0[1].field_0x0, field_0x0[1].field_0x60);
+                drawSerialSprites(field_0x0[1].field_0x64, field_0x0[1].field_0x74);
             } else {
                 field_0x0[field_0xf0].drawSprites();
             }

@@ -197,8 +197,9 @@ static inline void followPlayer(cls_804A51E4* a, s32 player) {
     } else {
         s32 count = 0;
         s32 layers[4];
+        s32 layer;
         for (s32 i = 0; i < 4; i++) {
-            s32 layer = getPlayerLayer_8023DE58(i);
+            layer = getPlayerLayer_8023DE58(i);
             if (isUpperLayer_801CD2F8(layer) && layer != 8 && !fn_801E3250(layer, false)) {
                 if (getActorManager_801F856C()->fn_801F750C(layer, -1) >= 0 ||
                     getActorManager_801F856C()->fn_801F7464(layer, -1) >= 0) {
@@ -750,7 +751,7 @@ inline bool cls_804A51E4::canStartState7() {
     return start;
 }
 
-// FIXME(shotgun): 99.82 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.96 %, regalloc-only; behaviour clean.
 void cls_804A51E4::fn_801E0CF4() {
     if (mState == 0) {
         followPlayer(this, -1);

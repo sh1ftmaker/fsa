@@ -256,35 +256,41 @@ void MapYaguraWindow_804B1B60::fn_80443B0C(char* dst, s32 msgId, s32 value) {
         const char* p = &text[i];
         if (text[i] == 0x1A) {
             if (p[2] == 3) {
-                s8 c3 = p[3];
-                if ((c3 == 0 && p[4] == 3) || (c3 == 0 && p[4] == 4)) {
+                if ((p[3] == 0 && p[4] == 3) || (p[3] == 0 && p[4] == 4)) {
                     int rem = value;
                     if (value >= 10000) {
-                        dst[j++] = d10000 + '0';
+                        dst[j] = d10000 + '0';
+                        j++;
                         rem %= 10000;
                     }
                     if (value >= 1000) {
-                        dst[j++] = (rem / 1000) + '0';
+                        dst[j] = (rem / 1000) + '0';
+                        j++;
                         rem = rem % 1000;
                     }
                     if (value >= 100) {
-                        dst[j++] = (rem / 100) + '0';
+                        dst[j] = (rem / 100) + '0';
+                        j++;
                         rem = rem % 100;
                     }
                     if (value >= 10) {
-                        dst[j++] = (rem / 10) + '0';
+                        dst[j] = (rem / 10) + '0';
+                        j++;
                         rem = rem % 10;
                     }
-                    dst[j++] = rem + '0';
+                    dst[j] = rem + '0';
+                    j++;
                 }
             }
             i += p[1];
         } else {
-            dst[j++] = text[i];
+            dst[j] = text[i];
             i++;
+            j++;
             if (lbl_8053AD78->mFont->isLeadByte(p[0] & 0xFF)) {
-                dst[j++] = text[i];
-            i++;
+                dst[j] = text[i];
+                i++;
+                j++;
             }
         }
     }

@@ -670,18 +670,18 @@ void ForceGem_804AB6D8::draw() {
     mPos = saved;
 }
 
-// FIXME(shotgun): 98.98 %, scheduling+regalloc; behaviour clean.
 void ForceGem_804AB6D8::fn_8032BB90() {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8023A51C(i) == true && getField_0x4() == getPlayerLayer_8023DE58(i)) {
             JGeometry::TVec3f* p = fn_8023A478(i);
-            f32 dx = p->x - mPos.x;
-            f32 dy = p->y - mPos.y;
-            if (!(square(dx) + square(dy) > 6400.0f) && gGameRoot2_8053AB10->field_0x24->isOnScreen_8030C2A8(&mPos) == true) {
+            const JGeometry::TVec3f* pos = &mPos;
+            f32 dx = p->x - pos->x;
+            f32 dy = p->y - pos->y;
+            if (!(square(dx) + square(dy) > 6400.0f) && gGameRoot2_8053AB10->field_0x24->isOnScreen_8030C2A8(pos) == true) {
                 mPos.z = 5.0f;
                 if (field_0x230 == 7 || field_0x248 != 0) {
-                    u32 id = ACTOR_RUPY;
                     s32 dir;
+                    u32 id = ACTOR_RUPY;
                     if (field_0x248 != 0) {
                         id = ACTOR_ESRY;
                         field_0x268 |= mSpawnParam_0x90 & 0xF8000000;

@@ -1092,11 +1092,23 @@ void OtherCharactersEnding_804ADF28::fn_80363F7C() {
     mPos.add(mVel_0x3c);
 }
 
-// FIXME(shotgun): 99.59 %, regalloc-only; behaviour clean.
+static inline void findOwl(OtherCharactersEnding_804ADF28* self) {
+    EndingOwl_804ADF28* actor;
+    s32 end = getActorManager_801F856C()->getActorEnd();
+    for (s32 i = 0; i < end; i++) {
+        actor = static_cast<EndingOwl_804ADF28*>(getActorManager_801F856C()->getActor(i));
+        if (actor != NULL && actor->mActorId == ACTOR_EOWL && actor->mAlive == true && actor->field_0x278 == 0) {
+            self->pool_80542B4C(i, actor);
+            break;
+        }
+    }
+}
+
+// FIXME(shotgun): 99.87 %, regalloc-only; behaviour clean.
 void OtherCharactersEnding_804ADF28::fn_80363880() {
-    s32 i = field_0x24c;
-    if (i >= 0) {
-        ActorBase_804A5770* owl = getActorManager_801F856C()->getActor(i);
+    s32 slot = field_0x24c;
+    if (slot >= 0) {
+        ActorBase_804A5770* owl = getActorManager_801F856C()->getActor(slot);
         if (owl != NULL) {
             JGeometry::TVec3f target = owl->mPos;
             if (PSVECDistance(&mPos, &target) >= 100.0f) {
@@ -1132,14 +1144,7 @@ void OtherCharactersEnding_804ADF28::fn_80363880() {
             field_0x248 = 0x20;
         }
     } else {
-        s32 end = getActorManager_801F856C()->getActorEnd();
-        for (i = 0; i < end; i++) {
-            EndingOwl_804ADF28* actor = static_cast<EndingOwl_804ADF28*>(getActorManager_801F856C()->getActor(i));
-            if (actor != NULL && actor->mActorId == ACTOR_EOWL && actor->mAlive == true && actor->field_0x278 == 0) {
-                pool_80542B4C(i, actor);
-                break;
-            }
-        }
+        findOwl(this);
         if (field_0x24c < 0) {
             if (field_0x248 == 0) {
                 s32 r = randInt_801CD664(3);

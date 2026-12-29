@@ -553,7 +553,7 @@ s32 fn_801A4D1C(s32 serial, const JGeometry::TBox2f* box, JGeometry::TVec2f* pos
 } // extern "C"
 
 // 0x801A4754.
-// FIXME: 99.74 %, scheduling+regalloc; behaviour drift.
+// FIXME: 99.77 %, regalloc: FPRs of the random z velocity in case 5.
 s32 ActorBase_804A5770::fn_801A4754(const JGeometry::TBox2f* box, JGeometry::TVec2f* pos) {
     s32 kind = (field_0xb0 >> 16) & 0xFF;
     if (kind == 0) {
@@ -596,7 +596,7 @@ s32 ActorBase_804A5770::fn_801A4754(const JGeometry::TBox2f* box, JGeometry::TVe
         return 0;
         }
     }
-    if (getGameView_802D6A9C()->field_0x131df[getField_0x4()] == 0 && mPos.z > 32.0f) {
+    if (viewLayerFlag(mLayer_0x4) == 0 && mPos.z > 32.0f) {
         return 0;
     }
     s32 player = fn_8023AC74(box, mLayer_0x4, pos);

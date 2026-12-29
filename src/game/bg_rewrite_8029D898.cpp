@@ -167,10 +167,9 @@ void BgRewrite_804A7C98::writeTile_802A381C(const JGeometry::TVec3f* pos, const 
     gGameRoot2_8053AB10->field_0x20->setTile_802F9974(layer, cell, tile);
 }
 
-// FIXME(shotgun): 99.40 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.42 %, regalloc-only (layer/result and the actor loop's count/offset swapped); behaviour clean.
 bool BgRewrite_804A7C98::fn_802A3164(const JGeometry::TVec3f* pos, s32 player, s32 layer) {
-    JGeometry::TVec2f p(pos->x, pos->y);
-    field_0x20 = getCellIndex_80226BC4(&p, layer);
+    field_0x20 = getCellIndex_80226BC4(&JGeometry::TVec2f(pos->x, pos->y), layer);
     field_0x24 = gGameRoot2_8053AB10->field_0x20->getTile_802F9908(layer, field_0x20);
     bool result = true;
     s32 serial;

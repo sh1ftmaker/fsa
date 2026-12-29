@@ -518,7 +518,8 @@ void StoneArrghus_8049C718::fn_800FBD90() {
         mVel_0x3c.set(0.0f, 0.0f, 5.0f);
         mWobble = 0;
         field_0x264 = 0;
-        mBox.set(-26.0f * mScale, -50.0f * mScale, 26.0f * mScale, 0.0f);
+        f32 s = mScale;
+        mBox.set(-26.0f * s, -50.0f * s, 26.0f * s, 0.0f);
         startSound_801F0E34(0x40005, 0);
         if (mLife <= 10) {
             die_0x24();
@@ -557,10 +558,10 @@ void StoneArrghus_8049C718::fn_800FBD90() {
         startSound_801F0E34(0x4002E, 0);
         JGeometry::TVec3f n;
         if (sweepMapBox_801F2618(&n, false)) {
-            f32 k = 2.0f * (mVel_0x3c.x * n.x + mVel_0x3c.y * n.y + mVel_0x3c.z * n.z);
-            mVel_0x3c.x -= k * n.x;
-            mVel_0x3c.y -= k * n.y;
-            mVel_0x3c.z -= k * n.z;
+            f32 dot = mVel_0x3c.x * n.x + mVel_0x3c.y * n.y + mVel_0x3c.z * n.z;
+            mVel_0x3c.x -= 2.0f * dot * n.x;
+            mVel_0x3c.y -= 2.0f * dot * n.y;
+            mVel_0x3c.z -= 2.0f * dot * n.z;
             startSound_801F0E34(0x4002D, 0);
         }
     }

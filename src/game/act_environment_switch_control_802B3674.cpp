@@ -405,8 +405,7 @@ void EnvironmentSwitchControl_804A8638::update() {
     switch (field_0x2d8) {
     case 0: {
         fn_80128C58((u8)field_0x310);
-        JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-        fn_8013A884(&color);
+        fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
         break;
     }
     case 1:
@@ -419,8 +418,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             break;
         case 9: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
             break;
         }
         }
@@ -436,8 +434,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             break;
         case 9: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
             break;
         }
         }
@@ -462,8 +459,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             break;
         case 9: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
             break;
         }
         }
@@ -540,8 +536,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             break;
         }
         fn_80128C58((u8)field_0x310);
-        JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-        fn_8013A884(&color);
+        fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
         break;
     }
     case 5:
@@ -554,8 +549,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             break;
         case 9: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
             break;
         }
         }
@@ -612,8 +606,7 @@ void EnvironmentSwitchControl_804A8638::update() {
                 }
             }
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
             break;
         }
         }
@@ -625,8 +618,7 @@ void EnvironmentSwitchControl_804A8638::update() {
     case 14:
     case 15: {
         fn_80128C58((u8)field_0x310);
-        JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-        fn_8013A884(&color);
+        fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
         break;
     }
     case 8:
@@ -639,8 +631,7 @@ void EnvironmentSwitchControl_804A8638::update() {
                 field_0x240 = 1;
             }
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
             break;
         }
         case 1:
@@ -653,8 +644,7 @@ void EnvironmentSwitchControl_804A8638::update() {
         case 9:
         default: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
             break;
         }
         }
@@ -673,8 +663,7 @@ void EnvironmentSwitchControl_804A8638::update() {
         case 9:
         default: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
             break;
         }
         }
@@ -694,7 +683,8 @@ void EnvironmentSwitchControl_804A8638::update() {
                     spawnEmitter_8013CC50(mLayer_0x4, &field_0x254, 0x488, 1, 0, NULL, NULL, true, 1.0f);
                     field_0x24c = randInt_801CD664(0x97) + 50;
                     if (fn_802DEBF8()) {
-                        field_0x24c += randInt_801CD664(0xDD) + 80;
+                        s32 extraDelay = randInt_801CD664(0xDD) + 80;
+                        field_0x24c += extraDelay;
                     }
                 }
             }
@@ -784,8 +774,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             if (changed == 0) {
                 field_0x244 = 1;
             }
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
             break;
         }
         case 1:
@@ -876,8 +865,7 @@ void EnvironmentSwitchControl_804A8638::update() {
                 }
                 gGameRoot_8053AAF8->startStageMusic_80138B7C();
             }
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
             break;
         }
         }
@@ -898,8 +886,7 @@ void EnvironmentSwitchControl_804A8638::update() {
         setEmitterPos_8013CB44(field_0x234, &field_0x254, 1, 1, true);
         field_0x238->setRate(field_0x2c0[1]);
         setEmitterPos_8013CB44(field_0x238, &field_0x254, 1, 1, true);
-        JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-        fn_8013A884(&color);
+        fn_8013A884(&JUtility::TColor((field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec));
         vfunc_0x60();
         break;
     }

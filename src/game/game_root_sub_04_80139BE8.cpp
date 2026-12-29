@@ -28,8 +28,8 @@ void fn_8013A884(const JUtility::TColor* color) {
 #pragma auto_inline reset
 
 // Other stages clear the staff-roll pointers (the destructor tests them).
-// FIXME: 99.81 %, reloc-name; behaviour drift.
-// names only: the report's statics and pool constants.
+// FIXME: 99.86 %, reloc-name.
+// names only: the report's static, its init guard and the 600000.0 / 1024.0 pool constant.
 // 0x8013A538
 GameRootSub04_801F856C::GameRootSub04_801F856C(JKRHeap* heap) {
     lbl_8053AB00 = heap;
@@ -59,8 +59,7 @@ GameRootSub04_801F856C::GameRootSub04_801F856C(JKRHeap* heap) {
             static s32 reported = 0;
             if (reported == 0) {
                 reported = 1;
-                f32 total = (s32)heap->getTotalFreeSize() / 1024.0f;
-                OSReport("Expヒープ%fKの確保失敗　連続空き容量　%fK 残り空き容量　%fK\n", 600000.0 / 1024.0, heap->getFreeSize() / 1024.0f, total);
+                OSReport("Expヒープ%fKの確保失敗　連続空き容量　%fK 残り空き容量　%fK\n", 600000.0 / 1024.0, heap->getFreeSize() / 1024.0f, heap->getTotalFreeSize() / 1024.0f);
             }
         } else {
             OSReport("領域確保成功\n");

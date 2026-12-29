@@ -288,22 +288,27 @@ static inline void setScaleMtx(Mtx m, f32 x, f32 y, f32 z) {
     m[2][2] = z;
 }
 
-static inline void setRotScaleMtx3(Mtx m, const JGeometry::TVec3f& rot, f32 sx, f32 sy, f32 sz) {
-    f32 sinx = sin(rot.x);
-    f32 siny = sin(rot.y);
-    f32 sinz = sin(rot.z);
-    f32 cosx = cos(rot.x);
-    f32 cosy = cos(rot.y);
-    f32 cosz = cos(rot.z);
-    m[0][0] = sx * (cosz * cosy);
-    m[1][0] = sx * (sinz * cosy);
-    m[2][0] = sx * -siny;
-    m[0][1] = sy * (siny * sinx * cosz - cosx * sinz);
-    m[1][1] = sy * (siny * sinx * sinz + cosx * cosz);
-    m[2][1] = sy * (sinx * cosy);
-    m[0][2] = sz * (sinx * sinz + cosx * cosz * siny);
-    m[1][2] = sz * (cosx * sinz * siny - sinx * cosz);
-    m[2][2] = sz * (cosx * cosy);
+// Variant of game/RotMatrix.h's setRotScaleMtx with a scale per column (cf. act_room_transfer_lift.cpp).
+static inline void setRotScaleMtx3(Mtx m, const JGeometry::TVec3f& rot, f32 scaleX, f32 scaleY, f32 scaleZ) {
+    f32 cz, cy, cx, sz, sy, sx;
+    sx = sin(rot.x);
+    sy = sin(rot.y);
+    sz = sin(rot.z);
+    cx = cos(rot.x);
+    cy = cos(rot.y);
+    cz = cos(rot.z);
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
+    m[0][0] = scaleX * (cy * cz);
+    m[1][0] = scaleX * (cy * sz);
+    m[2][0] = scaleX * -sy;
+    m[0][1] = scaleY * (sxsy * cz - cxsz);
+    m[1][1] = scaleY * (sxsy * sz + cxcz);
+    m[2][1] = scaleY * (sx * cy);
+    m[0][2] = scaleZ * (cxcz * sy + sx * sz);
+    m[1][2] = scaleZ * (cxsz * sy - sx * cz);
+    m[2][2] = scaleZ * (cx * cy);
 }
 
 void fn_80196E00() {
@@ -1805,12 +1810,10 @@ void Ganon_804A25F0::fn_80192BD8() {
     }
 }
 
-// FIXME(shotgun): 98.29 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME: 99.36 %, float registers differ; behaviour clean.
 void Ganon_804A25F0::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
-    f32 offX;
-    f32 offY;
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
@@ -1845,8 +1848,8 @@ void Ganon_804A25F0::draw() {
         ResTIMG* res1 = static_cast<ResTIMG*>(getBossArchiveResource_804032E8('GANO', lbl_804A2398[field_0x284]));
         drawSpriteRes_801EFD34(res1, &params, -1, 0.0f, 0.0f, 0.0f);
         JUTTexture tex1(res1, 0);
-        offX = -(f32)tex1.getWidth() * 0.5f;
-        offY = -(f32)tex1.getHeight() * 0.5f;
+        f32 offX = -(f32)tex1.getWidth() * 0.5f;
+        f32 offY = -(f32)tex1.getHeight() * 0.5f;
         ResTIMG* res2;
         if (field_0x28c == 5) {
             mtx[0][3] = 0.0f;
@@ -1889,15 +1892,17 @@ void Ganon_804A25F0::draw() {
     ResTIMG* res3 = static_cast<ResTIMG*>(getBossArchiveResource_804032E8('GANO', lbl_804A2398[field_0x284]));
     drawSpriteRes_801EFD34(res3, &params, -1, 0.0f, 0.0f, 0.0f);
     JUTTexture tex3(res3, 0);
-    offX = -(f32)tex3.getWidth() * 0.5f;
-    offY = -(f32)tex3.getHeight() * 0.5f;
+    f32 offX = -(f32)tex3.getWidth() * 0.5f;
+    f32 offY = -(f32)tex3.getHeight() * 0.5f;
     ResTIMG* res4;
     if (field_0x28c == 5) {
         mtx[0][3] = 0.0f;
         mtx[1][3] = 0.0f;
         mtx[2][3] = 0.0f;
         JGeometry::TVec3f rot(0.0f, (f32)field_0x2b4 / -10430.228f, 0.0f);
-        setRotScaleMtx3(mtx, rot, 1.4f * field_0x2d0.x, 1.4f * field_0x2d0.y, 1.4f * field_0x2d0.y);
+        f32 scaleX = 1.4f * field_0x2d0.x;
+        f32 scaleY = 1.4f * field_0x2d0.y;
+        setRotScaleMtx3(mtx, rot, scaleX, scaleY, scaleY);
         res4 = static_cast<ResTIMG*>(getBossArchiveResource_804032E8('GANO', "boss_butag_yari_mawashi_01.bti"));
     } else {
         setScaleMtx(mtx, field_0x2d0.x, field_0x2d0.y, field_0x2d0.y);

@@ -54,11 +54,10 @@ void Bumper_804A0260::init() {
     field_0x230 = 0;
 }
 
-// The loop bases sit in other registers and the boxA / pos stores are
-// scheduled in another order.
-// FIXME: 99.75 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.95 %, regalloc: found is in r25, the original has it in r23.
 void Bumper_804A0260::update() {
     s32 i;
+    s32 found;
     mBox.i.x = -17.0f;
     mBox.i.y = -17.0f;
     mBox.f.x = 17.0f;
@@ -77,9 +76,8 @@ void Bumper_804A0260::update() {
     JGeometry::TVec2f pos;
     JGeometry::TVec2f c;
 
-    boxA.addPos(mPos.x, mPos.y);
-    pos.x = mPos.x;
-    pos.y = mPos.y;
+    pos.set(mPos.x, mPos.y);
+    boxA.addPos(pos);
     fn_80239914(&boxA, mLayer_0x4, mSerial);
     boxB.addPos(pos);
 
@@ -96,7 +94,7 @@ void Bumper_804A0260::update() {
 
     for (s32 i = 0; i < 4; i++) {
         for (s32 j = 0; j < 4; j++) {
-            if (i < j && getPlayerLayer_8023DE58(j) == getPlayerLayer_8023DE58(i)) {
+            if (i < j && getPlayerLayer_8023DE58(i) == getPlayerLayer_8023DE58(j)) {
                 if (dist[i] > dist[j]) {
                     idx[i] = j;
                     idx[j] = i;
@@ -107,7 +105,7 @@ void Bumper_804A0260::update() {
         }
     }
 
-    s32 found = -1;
+    found = -1;
     for (i = 0; i < 4; i++) {
         if (idx[i] < 0) {
             continue;
@@ -152,7 +150,8 @@ void Bumper_804A0260::update() {
     switch (state) {
     case 1:
         if (field_0x240 == 0) {
-            f32 speed = 0.3f * (2.0f * (f32)field_0x238) + 0.3f;
+            f32 speed = 0.3f;
+            speed += speed * (2.0f * (f32)field_0x238);
             switch (mDir_0x98) {
             case 0:
                 field_0x260 = speed;

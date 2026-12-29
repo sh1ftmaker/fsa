@@ -36,7 +36,18 @@ void HardhatBeetle_804A06C0::init() {
     mState = 0;
 }
 
-// FIXME(shotgun): 99.99 %, missing/extra; behaviour clean.
+// Contact with a player: slides off backwards along angle, turned by up to 22.5 degrees either way,
+// and remembers the player and the direction. The name is ours.
+static inline void slideAway(HardhatBeetle_804A06C0* self, s32 player, u16& angle) {
+    angle += (s32)(getRandFX(4096.0f));
+    self->mVel_0x3c.x = -6.0f * JMath::sincosTable_.sinShort(angle);
+    self->mVel_0x3c.y = -6.0f * JMath::sincosTable_.cosShort(angle);
+    self->field_0x26c.set(0.0f, 0.0f, 0.0f);
+    self->field_0x248 = player + 1;
+    self->field_0x24c = angle;
+    self->mState = 1;
+}
+
 void HardhatBeetle_804A06C0::update() {
     u16 angle = 0;
     s32 outDir = 0;
@@ -138,13 +149,7 @@ void HardhatBeetle_804A06C0::update() {
                 startSound_801F0E34(0x400D4, 0);
                 field_0x234[3] = 8;
             }
-            angle += (s32)(4096.0f - 8192.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-            mVel_0x3c.x = -6.0f * JMath::sincosTable_.sinShort(angle);
-            mVel_0x3c.y = -6.0f * JMath::sincosTable_.cosShort(angle);
-            field_0x26c.set(0.0f, 0.0f, 0.0f);
-            field_0x248 = player + 1;
-            field_0x24c = angle;
-            mState = 1;
+            slideAway(this, player, angle);
         }
         break;
     }

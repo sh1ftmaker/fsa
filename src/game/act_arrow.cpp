@@ -349,7 +349,8 @@ void ArrowPlayer_804A05E0::update() {
             } else {
                 setEmitterPos_8013CB44(mEmitters[1], &mPos, 0, 1, true);
             }
-            s32 angle = (s16)dirToAngle_801F6874(mDir_0x98) + 0x2000;
+            s16 angle = dirToAngle_801F6874(mDir_0x98);
+            angle += 0x2000;
             for (i = 0; i < 2; i++) {
                 p.x = mPos.x;
                 p.y = mPos.y;

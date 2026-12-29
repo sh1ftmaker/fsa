@@ -706,9 +706,8 @@ inline void Dodongo_804A3334::spawnFlames() {
     JGeometry::TVec3f pos = mPos;
     if (field_0x254 == 0) {
         field_0x254 = 1;
-        JGeometry::TVec2f step;
-        step.x = (mBox.f.x - mBox.i.x) / 8.0f;
-        step.y = (mBox.f.y - mBox.i.y) / 8.0f;
+        f32 stepX = (mBox.f.x - mBox.i.x) / 8.0f;
+        f32 stepY = (mBox.f.y - mBox.i.y) / 8.0f;
         pos.x = mPos.x + mBox.i.x;
         for (s32 i = 0; i < 8; i++) {
             pos.y = mPos.y + mBox.i.y;
@@ -716,15 +715,15 @@ inline void Dodongo_804A3334::spawnFlames() {
                 if ((s32)getTileCollisionCode_8022461C(&pos, mLayer_0x4) == 0x21 || fn_8022517C(&pos, mLayer_0x4) == 1) {
                     getActorManager_801F856C()->spawnActor_801F9484('BLZE', mLayer_0x4, &pos, 0xE0C0, -1, -1);
                 }
-                pos.y += step.y;
+                pos.y += stepY;
             }
-            pos.x += step.x;
+            pos.x += stepX;
         }
     }
 }
 
-// FIXME: 99.84 %, regalloc-only; behaviour clean.
-// Register allocation (f30/f31, r29/r30).
+// FIXME: 99.95 %, regalloc-only; behaviour clean.
+// Base of lbl_804689C0 is built in r5 in the target, r3 here.
 void Dodongo_804A3334::fn_801ACCF0() {
     f32 scale = 1.0f;
     if (field_0x294 == 1) {

@@ -402,7 +402,7 @@ void ShadowLink2_804A43E8::fn_801C7EE4() {
     }
 }
 
-// FIXME(shotgun): 99.89 %, operands; behaviour clean.
+// FIXME(shotgun): 99.92 %, regalloc: dir is in r28, the original has it in r31.
 u8 ShadowLink2_804A43E8::fn_801C7BD0() {
     f32 dy;
     u8 ret = 0;
@@ -435,9 +435,10 @@ u8 ShadowLink2_804A43E8::fn_801C7BD0() {
         f32 radius = 10.0f;
         if (viewLayerFlag(mLayer_0x4)) {
             radius = 0.001f + lbl_8053EDF0;
+            JGeometry::TVec3f copy1;
             JGeometry::TVec3f p1;
             getRailPointPos_800FE294(&p1, field_0x358.fn_80214244(), 0xFF);
-            JGeometry::TVec3f copy1 = p1;
+            copy1 = p1;
             if (!fn_801CCB1C(&copy1, mLayer_0x4)) {
                 gx = copy1.x;
                 gy = copy1.y;

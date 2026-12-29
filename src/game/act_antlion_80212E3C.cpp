@@ -59,25 +59,17 @@ void Antlion_804A6340::init() {
     mAnim.startAnim_801D22DC(1, 2, false);
 }
 
-// FIXME(shotgun): 98.76 %, regalloc-only; behaviour clean.
 void Antlion_804A6340::fn_80213774(int mode) {
-    f32 vy;
     switch (mode) {
     case 0:
     case 1:
         if (mode == 0) {
             mFlags &= ~0x4000;
         }
-        mBox.i.x = 1.0f;
-        mBox.i.y = 1.0f;
-        mBox.f.x = -1.0f;
-        mBox.f.y = -1.0f;
+        mBox.set(1.0f, 1.0f, -1.0f, -1.0f);
         break;
     case 2:
-        mBox.i.x = 1.0f;
-        mBox.i.y = 1.0f;
-        mBox.f.x = -1.0f;
-        mBox.f.y = -1.0f;
+        mBox.set(1.0f, 1.0f, -1.0f, -1.0f);
         if (mState == 0 || mState == 1) {
             field_0x250 = randInt_801CD664(0x15) + 10;
         } else {
@@ -85,47 +77,23 @@ void Antlion_804A6340::fn_80213774(int mode) {
         }
         break;
     case 3:
-        mBox.i.x = 1.0f;
-        mBox.i.y = 1.0f;
-        mBox.f.x = -1.0f;
-        mBox.f.y = -1.0f;
+        mBox.set(1.0f, 1.0f, -1.0f, -1.0f);
         mAnim.startAnim_801D22DC(0, 0, false);
         spawnDust(this);
         startSound_801F0E34(0x50033, 0);
         break;
     case 4:
-        {
-            f32 vx = field_0x54.x;
-            vy = field_0x54.y;
-            mBox.i.x = -8.0f * vx;
-            mBox.i.y = -8.0f * vy;
-            mBox.f.x = 8.0f * vx;
-            mBox.f.y = 8.0f * vy;
-        }
+        mBox.set(-8.0f * field_0x54.x, -8.0f * field_0x54.y, 8.0f * field_0x54.x, 8.0f * field_0x54.y);
         field_0x250 = randInt_801CD664(0x3D) + 0x1E;
         mAnim.startAnimIfChanged_801D22A0(1, 2);
         startSound_801F0E34(0x50035, 0);
         break;
     case 5:
-        {
-            f32 vx = field_0x54.x;
-            vy = field_0x54.y;
-            mBox.i.x = -8.0f * vx;
-            mBox.i.y = -8.0f * vy;
-            mBox.f.x = 8.0f * vx;
-            mBox.f.y = 8.0f * vy;
-        }
+        mBox.set(-8.0f * field_0x54.x, -8.0f * field_0x54.y, 8.0f * field_0x54.x, 8.0f * field_0x54.y);
         mAnim.startAnim_801D22DC(2, 0, false);
         break;
     case 6:
-        {
-            f32 vx = field_0x54.x;
-            vy = field_0x54.y;
-            mBox.i.x = -8.0f * vx;
-            mBox.i.y = -8.0f * vy;
-            mBox.f.x = 8.0f * vx;
-            mBox.f.y = 8.0f * vy;
-        }
+        mBox.set(-8.0f * field_0x54.x, -8.0f * field_0x54.y, 8.0f * field_0x54.x, 8.0f * field_0x54.y);
         mAnim.startAnim_801D22DC(3, 0, false);
         break;
     }

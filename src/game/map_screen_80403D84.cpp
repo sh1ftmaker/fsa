@@ -2001,15 +2001,13 @@ void MapScreen_804B1288::fn_8040B388() {
 }
 
 
-// FIXME(shotgun): 99.87 %, scheduling+regalloc; behaviour clean.
-// pool literals + regalloc
 void MapScreen_804B1288::fn_80409FDC() {
     f32 x = 0.0f;
     f32 y = 0.0f;
     if (mStage_0x340 <= 7) {
+        x = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][0];
+        y = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][1];
         f32 speed = 3.4f + lbl_8050DB0C.field_0x4c[311] / 100.0f;
-        x = lbl_8048C95C[(mStage_0x340 << 2) + mLevel_0x348][0];
-        y = lbl_8048C95C[(mStage_0x340 << 2) + mLevel_0x348][1];
         f32 dx = x - mCursorX_0x394;
         f32 dy = y - mCursorY_0x398;
         f32 dist = std::sqrtf(dx * dx + dy * dy);

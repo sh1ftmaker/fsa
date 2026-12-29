@@ -1768,8 +1768,8 @@ void cls_804AF72C::do_end() {
     field_0x2c0[field_0x2d0++] = -2;
 }
 
-// FIXME(shotgun): 99.83 %, scheduling+regalloc; behaviour clean.
-// (registers only: the float temporaries of the centring offset and the tail's length/shown values)
+// FIXME(shotgun): 99.92 %, regalloc only; behaviour clean.
+// (registers only: the window pointer and its field_0x170 in the tail are swapped, r4/r5)
 void cls_804AF72C::do_character(int c) {
     char* text = field_0x2d8->field_0x3ab;
     text[0] = 0;
@@ -1791,28 +1791,30 @@ void cls_804AF72C::do_character(int c) {
             if (field_0x2d6 != 0) {
                 s32 index = field_0x2cc;
                 cls_804AF5A0* window = field_0x2d8;
-                if (!field_0x38.isMasked(index) && !(window->field_0x16c != 0 && field_0x38.isMasked(index))) {
-                    f32 base;
-                    f32 pos;
-                    if (!(window->field_0x3b8->field_0x28 & 0x40)) {
-                        base = window->field_0xe8;
-                        pos = field_0x38.field_0x4c[index];
-                    } else {
-                        base = window->field_0xf0;
-                        pos = trimWidth(field_0x38.field_0xf4[index]) + field_0x38.field_0x4c[index];
+                if (!field_0x38.isMasked(index)) {
+                    if (!(window->field_0x16c != 0 && field_0x38.isMasked(index))) {
+                        f32 base;
+                        f32 pos;
+                        if (!(window->field_0x3b8->field_0x28 & 0x40)) {
+                            base = window->field_0xe8;
+                            pos = field_0x38.field_0x4c[index];
+                        } else {
+                            base = window->field_0xf0;
+                            pos = trimWidth(field_0x38.field_0xf4[index]) + field_0x38.field_0x4c[index];
+                        }
+                        s32 offset = (s32)((base - pos) / 2.0f + 0.5f);
+                        if (offset > 0) {
+                            snprintf(lbl_8050E518, 15, "\033CR[%d]", offset);
+                            strcat(field_0x2c0, lbl_8050E518);
+                            strcat(field_0x2c4, lbl_8050E518);
+                            field_0x2d0 += strlen(lbl_8050E518);
+                        }
                     }
-                    s32 offset = (s32)((base - pos) * 0.5f + 0.5f);
-                    if (offset > 0) {
-                        snprintf(lbl_8050E518, 15, "\033CR[%d]", offset);
-                        strcat(field_0x2c0, lbl_8050E518);
-                        strcat(field_0x2c4, lbl_8050E518);
-                        field_0x2d0 += strlen(lbl_8050E518);
-                    }
+                    field_0x2d6 = 0;
                 }
-                field_0x2d6 = 0;
-            }
-            if (c == '\n') {
-                return;
+                if (c == '\n') {
+                    return;
+                }
             }
             s8 high = (c >> 8) & 0xFF;
             s32 length = 0;

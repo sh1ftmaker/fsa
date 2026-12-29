@@ -467,7 +467,8 @@ void BigPoe2_804A1E50::fn_8018DC70(s32 mode) {
             continue;
         }
         f32 px = mPos.x;
-        f32 py = mPos.y - 32.0f;
+        f32 py = mPos.y;
+        py -= 32.0f;
         f32 dx = getPlayerPos_8023E724(i)->x - px;
         f32 dy = getPlayerPos_8023E724(i)->y - py;
         u32 angle = pool_8053E1B0(dx, dy);

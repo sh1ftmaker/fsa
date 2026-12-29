@@ -446,9 +446,9 @@ void Title_804AF820::fn_803A44D8() {
     }
 }
 
-// FIXME: 99.62 %, scheduling+regalloc + reloc-name; behaviour clean.
-// Scheduling only: the original adds 400 after `wait` +
-// getFrameMax() (ours folds getFrameMax() + 400 first); the rest are .sdata2
+// FIXME: 99.81 %, regalloc-only + reloc-name; behaviour clean.
+// Registers only: the original keeps the converted random number in r0 and
+// getFrameMax() in r3 (ours swaps them); the rest are .sdata2
 // names (the original pool starts 0.5f, 120.0f, then 0.0f, 1.0f, the int
 // conversion double, 8.5f) and the jump table's name.
 void Title_804AF820::fn_803A34A0() {
@@ -706,7 +706,8 @@ void Title_804AF820::fn_803A34A0() {
                 } else {
                     // The original reads mAnm's frame count after drawing the random number.
                     s32 wait = (s32)(200.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-                    if (frame >= wait + mAnm->getFrameMax() + 400) {
+                    wait += mAnm->getFrameMax();
+                    if (frame >= wait + 400) {
                         field_0x5c = 0;
                     }
                     mAnm->setFrame(0.0f);

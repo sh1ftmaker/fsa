@@ -249,7 +249,7 @@ BOOL BowSoldier_804A00C8::vfunc_0x54() {
     return FALSE;
 }
 
-// FIXME(shotgun): 99.77 %, missing/extra; behaviour near.
+// FIXME(shotgun): 99.98 %, stack slots of the TVec3f locals and one r0/r3 swap; behaviour near.
 void BowSoldier_804A00C8::update() {
     JGeometry::TVec3f pos = mPos;
     u8 moved = 0;
@@ -340,7 +340,6 @@ void BowSoldier_804A00C8::update() {
                             JGeometry::TVec3f zeroVec;
                             fn_801583D4(&zeroVec, 0.0f, 0.0f, 0.0f);
                             bomb->mVel_0x3c = zeroVec;
-                            excludeId = 'HBMB';
                             bomb->mPos = pos;
                             bomb->mSpawnParam_0x90 = 6;
                             bomb->field_0x24c = 0;
@@ -352,6 +351,7 @@ void BowSoldier_804A00C8::update() {
                             field_0x25c = 1;
                             field_0x260 = 1;
                             field_0x258 = 20;
+                            excludeId = 'HBMB';
                         } else {
                             field_0x284 = -1;
                         }
@@ -605,11 +605,11 @@ void BowSoldier_804A00C8::update() {
             if (leaderSerial >= 0 && field_0x288 == 1) {
                 ActorBase_804A5770* leader = getActorManager_801F856C()->findActorBySerial_801F666C(leaderSerial);
                 if (leader != NULL) {
-                    f32 ldx = leader->mPos.x - mPos.x;
-                    f32 ldy = leader->mPos.y - mPos.y;
+                    dx = leader->mPos.x - mPos.x;
+                    dy = leader->mPos.y - mPos.y;
                     field_0x250 = (s32)((f32)(field_0x27c & 7) * randFloat_80154744()) + 20;
-                    if (sqrtf_80154378(ldx * ldx + ldy * ldy) > 40.0f) {
-                        angle = (s32)(JMath::atanTable_.atan2_(ldx, ldy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
+                    if (sqrtf_80154378(dx * dx + dy * dy) > 40.0f) {
+                        angle = (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                         angle += (s32)(4096.0f - 8192.0f * randFloat_80154744());
                     }
                 }
@@ -753,24 +753,16 @@ void BowSoldier_804A00C8::update() {
                     JGeometry::TVec3f bulletVel;
                     switch (mDir_0x98) {
                     case 0:
-                        bulletVel.y = 0.0f;
-                        bulletVel.x = 3.0f;
-                        bulletVel.z = 0.0f;
+                        bulletVel.set(3.0f, 0.0f, 0.0f);
                         break;
                     case 1:
-                        bulletVel.y = 0.0f;
-                        bulletVel.x = -3.0f;
-                        bulletVel.z = 0.0f;
+                        bulletVel.set(-3.0f, 0.0f, 0.0f);
                         break;
                     case 2:
-                        bulletVel.x = 0.0f;
-                        bulletVel.y = 3.0f;
-                        bulletVel.z = 0.0f;
+                        bulletVel.set(0.0f, 3.0f, 0.0f);
                         break;
                     case 3:
-                        bulletVel.x = 0.0f;
-                        bulletVel.y = -3.0f;
-                        bulletVel.z = 0.0f;
+                        bulletVel.set(0.0f, -3.0f, 0.0f);
                         break;
                     }
                     bullet->mDir_0x98 = mDir_0x98;
@@ -982,15 +974,16 @@ void BowSoldier_804A00C8::update() {
                     if (bomb != NULL) {
                         if (lbl_80529DEC.mStage_0x118 == 0 && lbl_80529DEC.mLevel_0x11c == 3) {
                             JGeometry::TVec3f vel;
-                            vel.x = lbl_804A0008[field_0x290 * 4 + mDir_0x98][0];
+                            s32 row = field_0x290 * 4;
+                            vel.x = lbl_804A0008[row + mDir_0x98][0];
                             if (777.0f == vel.x) {
                                 vel.x = speed;
                                 if (mDir_0x98 == 1) {
-                                    vel.x = speed * -1.0f;
+                                    vel.x *= -1.0f;
                                 }
                             }
+                            vel.y = lbl_804A0008[row + mDir_0x98][1];
                             vel.z = 3.0f;
-                            vel.y = lbl_804A0008[field_0x290 * 4 + mDir_0x98][1];
                             bomb->mVel_0x3c = vel;
                         } else {
                             switch (mDir_0x98) {

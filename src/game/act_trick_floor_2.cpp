@@ -72,26 +72,6 @@ static inline s32 tileIndex(s32 tx, s32 ty) {
     return ((ty & 0x100) << 1) | (tx & 0x100) | (ty & 0xF0) | ((tx & 0xF0) >> 4);
 }
 
-// Sets every tile of the floor's block (counts by mType) from x to `tile` (init's loop with
-// tile 6; update spells its loops out: it reloads the tile field per call and shares one vbox).
-static inline void fillTiles(TrickFloor2_804AA628* self, f32 x, u16 tile) {
-    s32 layer = self->mLayer_0x4;
-    GameView_804A9950* view = getGameView_802D6A9C();
-    const JGeometry::TBox2f* src = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
-    JGeometry::TBox2f box;
-    box = *src;
-    for (s32 i = 0; i < lbl_8046F788[self->mType]; i++) {
-        f32 y = self->mPos.y;
-        s32 tx = (s32)(x - box.i.x);
-        for (s32 j = 0; j < lbl_8046F7A4[self->mType]; j++) {
-            s32 ty = (s32)(y - box.i.y);
-            gGameRoot2_8053AB10->field_0x20->setTile_802F9974(self->mLayer_0x4, tileIndex(tx, ty), tile);
-            y += 16.0f;
-        }
-        x += 16.0f;
-    }
-}
-
 // The four dust emitters 0x381-0x384 at the floor's corner.
 static inline void spawnDust(TrickFloor2_804AA628* self, s32 a) {
     {
@@ -112,7 +92,7 @@ static inline void spawnDust(TrickFloor2_804AA628* self, s32 a) {
     }
 }
 
-// FIXME(shotgun): 99.49 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.72 %, regalloc-only (f27-f29: x, y and the view box top in the tile loop).
 void TrickFloor2_804AA628::init() {
     mType = mSpawnParam_0x90 & 0xF;
     field_0x238 = (mSpawnParam_0x90 >> 4) & 0xF;
@@ -142,7 +122,22 @@ void TrickFloor2_804AA628::init() {
         field_0x252 = 13;
     }
     if (mType >= 2) {
-        fillTiles(this, mPos.x, 6);
+        f32 x = mPos.x;
+        s32 layer = mLayer_0x4;
+        GameView_804A9950* gv = getGameView_802D6A9C();
+        const JGeometry::TBox2f& view = layer < 8 ? gv->mVisibleBox : gv->field_0xdc;
+        JGeometry::TBox2f vbox;
+        vbox = view;
+        for (s32 i = 0; i < lbl_8046F788[mType]; i++) {
+            s32 tx = (s32)(x - vbox.i.x);
+            f32 y = mPos.y;
+            for (s32 j = 0; j < lbl_8046F7A4[mType]; j++) {
+                s32 ty = (s32)(y - vbox.i.y);
+                gGameRoot2_8053AB10->field_0x20->setTile_802F9974(mLayer_0x4, tileIndex(tx, ty), 6);
+                y += 16.0f;
+            }
+            x += 16.0f;
+        }
     }
     field_0x230 = 0;
 }

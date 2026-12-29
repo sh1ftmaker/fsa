@@ -474,7 +474,6 @@ void WingedForceGem_804AB098::update() {
     }
 }
 
-// FIXME(shotgun): 97.61 %, scheduling+regalloc; behaviour clean.
 void WingedForceGem_804AB098::draw() {
     if (field_0x281 == 1 || field_0x230 == 1 || field_0x230 == 2) {
         return;
@@ -531,9 +530,9 @@ void WingedForceGem_804AB098::draw() {
         drawSprite_801F06F0("enemy_both2_sob.bin", field_0x25c + lbl_804AB038[kind], &params, -1, 1.0f, 1.0f);
         params.field_0x1d = -1;
         params.field_0x1c = 0;
+        s32 frame = field_0x25c + lbl_804AB038[kind];
         if (mSpriteParams.mMtx == NULL) {
-            drawShadow_801EF830(mLayer_0x4, &mPos, &params, 7, "enemy_both2_sob.bin", field_0x25c + lbl_804AB038[kind],
-                        NULL);
+            drawShadow_801EF830(mLayer_0x4, &mPos, &params, 7, "enemy_both2_sob.bin", frame, NULL);
         }
     } else {
         drawSprite_801F06F0("enemy_both2_sob.bin", field_0x25c + lbl_804AB038[kind], &params, 7, 1.0f, 1.0f);

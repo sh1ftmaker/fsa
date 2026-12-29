@@ -3120,10 +3120,23 @@ f32 TileMap_804AA858::getHeightAt_802F5E9C(const JGeometry::TVec3f* pos) {
     return z;
 }
 
-// FIXME: 96.37 %, scheduling+regalloc; behaviour clean.
-// Register allocation (the grid test uses f7-f11 for the original's
-// f3-f9, the result flag r5 for r6) and the first interpolation step: the original
-// scales v before loading p[1] and stores top's z before its x/y. Literals @NNN.
+// The twelve elements of m, row by row.
+static inline void setMtxElements(Mtx m, f32 xx, f32 xy, f32 xz, f32 tx, f32 yx, f32 yy, f32 yz, f32 ty,
+                                  f32 zx, f32 zy, f32 zz, f32 tz) {
+    m[0][0] = xx;
+    m[0][1] = xy;
+    m[0][2] = xz;
+    m[0][3] = tx;
+    m[1][0] = yx;
+    m[1][1] = yy;
+    m[1][2] = yz;
+    m[1][3] = ty;
+    m[2][0] = zx;
+    m[2][1] = zy;
+    m[2][2] = zz;
+    m[2][3] = tz;
+}
+
 u8 TileMap_804AA858::fn_802F58A8(const JGeometry::TVec3f* pos, Mtx mtx) {
     bool result = false;
     if (mHeightGridEffectNum_0xc21c > 0 && pos->x >= mLayerOrigin_0x2368.x &&
@@ -3169,18 +3182,9 @@ u8 TileMap_804AA858::fn_802F58A8(const JGeometry::TVec3f* pos, Mtx mtx) {
         front.y = 0.0f;
         front.normalize();
         side.cross(JGeometry::TVec3f(0.0f, 1.0f, 0.0f), front);
-        mtx[0][0] = side.x;
-        mtx[0][1] = 0.0f;
-        mtx[0][2] = front.x;
-        mtx[0][3] = point.x - dx;
-        mtx[1][0] = side.y;
-        mtx[1][1] = 1.0f;
-        mtx[1][2] = front.y;
-        mtx[1][3] = point.y - dy;
-        mtx[2][0] = side.z;
-        mtx[2][1] = 0.0f;
-        mtx[2][2] = front.z;
-        mtx[2][3] = point.z;
+        setMtxElements(mtx, side.x, 0.0f, front.x, point.x - dx,
+                       side.y, 1.0f, front.y, point.y - dy,
+                       side.z, 0.0f, front.z, point.z);
         result = true;
     }
     return result;

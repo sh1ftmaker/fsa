@@ -240,91 +240,113 @@ void cls_8016ED88::fn_8016ED88() {
     }
 }
 
-// Still differs: the stack slots of the first two zero vectors are swapped.
-// FIXME: 99.93 %, scheduling+regalloc; behaviour clean.
+static inline void updateEffects1d2(GameRootSub24_8016A3AC* self) {
+    if (self->field_0x1d2) {
+        if (self->field_0x128 == NULL) {
+            JGeometry::TVec3f pos(0.0f, 0.0f, 0.0f);
+            self->field_0x128 = spawnEmitter_8013CC50(0, &pos, 0x543, 0, 0, NULL, NULL, true, 1.0f);
+        }
+        if (self->field_0x12c == NULL) {
+            JGeometry::TVec3f pos(0.0f, 0.0f, 0.0f);
+            self->field_0x12c = spawnEmitter_8013CC50(0, &pos, 0x544, 0, 0, NULL, NULL, true, 1.0f);
+        }
+    } else {
+        if (self->field_0x128 != NULL) {
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
+            manager->forceDeleteEmitter(self->field_0x128);
+            self->field_0x128 = NULL;
+        }
+        if (self->field_0x12c != NULL) {
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
+            manager->forceDeleteEmitter(self->field_0x12c);
+            self->field_0x12c = NULL;
+        }
+    }
+}
+
+static inline void updateEffects1d1(GameRootSub24_8016A3AC* self) {
+    if (self->field_0x1d1) {
+        TileMap_804AA858* map = gGameRoot2_8053AB10->field_0x20;
+        JGeometry::TVec3f pos = map->mLayerOrigin_0x2368;
+        pos.x += 0.5f * (8.0f * map->mHeightGridCellsX_0x2380);
+        pos.y += 0.5f * (8.0f * map->mHeightGridCellsY_0x2384);
+        if (self->field_0x130 != NULL) {
+            self->field_0x130->setGlobalTranslation(pos);
+            self->field_0x134->setGlobalTranslation(pos);
+        } else {
+            self->field_0x130 = spawnEmitter_8013CC50(0, &pos, 0x222, 0, 0, NULL, NULL, true, 1.0f);
+            self->field_0x134 = spawnEmitter_8013CC50(0, &pos, 0x223, 0, 0, NULL, NULL, true, 1.0f);
+        }
+    } else {
+        if (self->field_0x130 != NULL) {
+            self->field_0x130->becomeInvalidEmitter();
+            self->field_0x130 = NULL;
+        }
+        if (self->field_0x134 != NULL) {
+            self->field_0x134->becomeInvalidEmitter();
+            self->field_0x134 = NULL;
+        }
+    }
+}
+
+static inline void updateEffect1c4(GameRootSub24_8016A3AC* self) {
+    if (self->field_0x1c4 && (getGameView_802D6A9C()->isInTransition_802DCD0C() || !self->field_0x1bc)) {
+        TileMap_804AA858* map = gGameRoot2_8053AB10->field_0x20;
+        Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
+        f32 camX = -camera->mViewMtx_0x4[0][3];
+        f32 halfX = 0.5f * camX;
+        f32 camY = -camera->mViewMtx_0x4[1][3];
+        f32 halfY = 0.5f * camY;
+        f32 sizeX = 8.0f * map->mHeightGridCellsX_0x2380;
+        f32 sizeY = 8.0f * map->mHeightGridCellsY_0x2384;
+        JGeometry::TVec3f pos(sizeX * (s32)(halfX / sizeX) + (camX - halfX),
+                              sizeY * (s32)(halfY / sizeY) + (camY - halfY), 0.0f);
+        if (self->field_0x138 != NULL) {
+            setEmitterPos_8013CB44(self->field_0x138, &pos, -1, 0, true);
+        } else {
+            self->field_0x138 = spawnEmitter_8013CC50(0, &pos, 0x2a8, -1, 0, NULL, NULL, true, 1.0f);
+        }
+    } else if (self->field_0x138 != NULL) {
+        self->field_0x138->becomeInvalidEmitter();
+        self->field_0x138 = NULL;
+    }
+}
+
+static inline void updateEffect1d3(GameRootSub24_8016A3AC* self) {
+    if (self->field_0x1d3) {
+        TileMap_804AA858* map = gGameRoot2_8053AB10->field_0x20;
+        JGeometry::TVec3f pos = map->mLayerOrigin_0x2368;
+        pos.x += 0.5f * (8.0f * map->mHeightGridCellsX_0x2380);
+        pos.y += 0.5f * (8.0f * map->mHeightGridCellsY_0x2384);
+        if (self->field_0x13c != NULL) {
+            setEmitterPos_8013CB44(self->field_0x13c, &pos, -1, 0, true);
+        } else {
+            self->field_0x13c = spawnEmitter_8013CC50(0, &pos, 0x385, -1, 0, NULL, NULL, true, 1.0f);
+        }
+    } else if (self->field_0x13c != NULL) {
+        self->field_0x13c->becomeInvalidEmitter();
+        self->field_0x13c = NULL;
+    }
+}
+
+static inline void updateEffect1ee(GameRootSub24_8016A3AC* self) {
+    if (!self->field_0x1ee) {
+        if (self->field_0x124 != NULL) {
+            self->field_0x124->becomeInvalidEmitter();
+            self->field_0x124 = NULL;
+        }
+    } else if (self->field_0x124 == NULL) {
+        JGeometry::TVec3f pos(0.0f, 0.0f, 0.0f);
+        self->field_0x124 = spawnEmitter_8013CC50(0, &pos, 0x54b, 0, 0, NULL, NULL, true, 1.0f);
+    }
+}
+
 void GameRootSub24_8016A3AC::fn_8016DE30() {
     if (isGameModeSet()) {
-        if (field_0x1d2) {
-            if (field_0x128 == NULL) {
-                JGeometry::TVec3f pos(0.0f, 0.0f, 0.0f);
-                field_0x128 = spawnEmitter_8013CC50(0, &pos, 0x543, 0, 0, NULL, NULL, true, 1.0f);
-            }
-            if (field_0x12c == NULL) {
-                JGeometry::TVec3f pos(0.0f, 0.0f, 0.0f);
-                field_0x12c = spawnEmitter_8013CC50(0, &pos, 0x544, 0, 0, NULL, NULL, true, 1.0f);
-            }
-        } else {
-            if (field_0x128 != NULL) {
-                JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
-                manager->forceDeleteEmitter(field_0x128);
-                field_0x128 = NULL;
-            }
-            if (field_0x12c != NULL) {
-                JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
-                manager->forceDeleteEmitter(field_0x12c);
-                field_0x12c = NULL;
-            }
-        }
-
-        if (field_0x1d1) {
-            TileMap_804AA858* map = gGameRoot2_8053AB10->field_0x20;
-            JGeometry::TVec3f pos = map->mLayerOrigin_0x2368;
-            pos.x += 0.5f * (8.0f * map->mHeightGridCellsX_0x2380);
-            pos.y += 0.5f * (8.0f * map->mHeightGridCellsY_0x2384);
-            if (field_0x130 != NULL) {
-                field_0x130->setGlobalTranslation(pos);
-                field_0x134->setGlobalTranslation(pos);
-            } else {
-                field_0x130 = spawnEmitter_8013CC50(0, &pos, 0x222, 0, 0, NULL, NULL, true, 1.0f);
-                field_0x134 = spawnEmitter_8013CC50(0, &pos, 0x223, 0, 0, NULL, NULL, true, 1.0f);
-            }
-        } else {
-            if (field_0x130 != NULL) {
-                field_0x130->becomeInvalidEmitter();
-                field_0x130 = NULL;
-            }
-            if (field_0x134 != NULL) {
-                field_0x134->becomeInvalidEmitter();
-                field_0x134 = NULL;
-            }
-        }
-
-        if (field_0x1c4 && (getGameView_802D6A9C()->isInTransition_802DCD0C() || !field_0x1bc)) {
-            Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-            TileMap_804AA858* map = gGameRoot2_8053AB10->field_0x20;
-            f32 camX = -camera->mViewMtx_0x4[0][3];
-            f32 camY = -camera->mViewMtx_0x4[1][3];
-            f32 halfX = 0.5f * camX;
-            f32 halfY = 0.5f * camY;
-            JGeometry::TVec2f size;
-            size.x = 8.0f * map->mHeightGridCellsX_0x2380;
-            size.y = 8.0f * map->mHeightGridCellsY_0x2384;
-            JGeometry::TVec3f pos(size.x * (s32)(halfX / size.x) + (camX - halfX),
-                                  size.y * (s32)(halfY / size.y) + (camY - halfY), 0.0f);
-            if (field_0x138 != NULL) {
-                setEmitterPos_8013CB44(field_0x138, &pos, -1, 0, true);
-            } else {
-                field_0x138 = spawnEmitter_8013CC50(0, &pos, 0x2a8, -1, 0, NULL, NULL, true, 1.0f);
-            }
-        } else if (field_0x138 != NULL) {
-            field_0x138->becomeInvalidEmitter();
-            field_0x138 = NULL;
-        }
-
-        if (field_0x1d3) {
-            TileMap_804AA858* map = gGameRoot2_8053AB10->field_0x20;
-            JGeometry::TVec3f pos = map->mLayerOrigin_0x2368;
-            pos.x += 0.5f * (8.0f * map->mHeightGridCellsX_0x2380);
-            pos.y += 0.5f * (8.0f * map->mHeightGridCellsY_0x2384);
-            if (field_0x13c != NULL) {
-                setEmitterPos_8013CB44(field_0x13c, &pos, -1, 0, true);
-            } else {
-                field_0x13c = spawnEmitter_8013CC50(0, &pos, 0x385, -1, 0, NULL, NULL, true, 1.0f);
-            }
-        } else if (field_0x13c != NULL) {
-            field_0x13c->becomeInvalidEmitter();
-            field_0x13c = NULL;
-        }
+        updateEffects1d2(this);
+        updateEffects1d1(this);
+        updateEffect1c4(this);
+        updateEffect1d3(this);
 
         field_0x1c0++;
     }
@@ -357,15 +379,7 @@ void GameRootSub24_8016A3AC::fn_8016DE30() {
 
     if (isGameModeSet()) {
         s32 frame = field_0x1c0;
-        if (!field_0x1ee) {
-            if (field_0x124 != NULL) {
-                field_0x124->becomeInvalidEmitter();
-                field_0x124 = NULL;
-            }
-        } else if (field_0x124 == NULL) {
-            JGeometry::TVec3f pos(0.0f, 0.0f, 0.0f);
-            field_0x124 = spawnEmitter_8013CC50(0, &pos, 0x54b, 0, 0, NULL, NULL, true, 1.0f);
-        }
+        updateEffect1ee(this);
 
         if (mYouganBtk_0x8 != NULL) {
             mYouganBtk_0x8->setFrame((f32)(frame % mYouganBtk_0x8->getTotalFrameCount()));

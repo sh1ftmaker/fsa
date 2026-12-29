@@ -81,6 +81,9 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
     JGeometry::TBox2f box;
     box = *src;
     JGeometry::TVec3f step(0.0f, 0.0f, 0.0f);
+    JGeometry::TVec3f wall;
+    s32 dir;
+    f32 dist;
     s32 railLayer = mLayer_0x4;
     getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 1.0f, 0.0f, false);
     for (i = 0; i < 4; i++) {
@@ -97,10 +100,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
     addCalc2_801F71A4(&mVel_0x3c.x, field_0x334, 0.3f, 1.0f);
     addCalc2_801F71A4(&mVel_0x3c.y, field_0x338, 0.3f, 1.0f);
     mPos += mVel_0x3c;
-    s32 dir;
-    f32 dist;
     findTargetPlayer_801EEC98(mSerial, NULL, &dir, &dist, NULL, 0, 0);
-    JGeometry::TVec3f wall;
     wall.x = wall.y = wall.z = 0.0f;
     if (field_0x2f8 != 9) {
         sweepMapBox_801F2618(&wall, false);

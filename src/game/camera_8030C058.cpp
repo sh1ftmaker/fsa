@@ -25,7 +25,6 @@ Camera_804AA9E4::Camera_804AA9E4() {}
 
 Camera_804AA9E4::~Camera_804AA9E4() {}
 
-// FIXME: 99.83 %, scheduling+regalloc; behaviour clean.
 void Camera_804AA9E4::fn_8030E5BC() {
     mVisibleBox_0x154.i.x = 0.0f;
     mVisibleBox_0x154.i.y = 0.0f;
@@ -58,8 +57,8 @@ void Camera_804AA9E4::fn_8030E5BC() {
     mOverrideBlend_0x7f6 = 0;
     mOverrideTimer_0x83c = -1;
     mBlendBoxOn_0x840 = 0;
-    u16 width = JUTVideo::getManager()->getFbWidth();
     u16 height = JUTVideo::getManager()->getEfbHeight();
+    u16 width = JUTVideo::getManager()->getFbWidth();
     mScreenRect_0x144.i.x = 0;
     mScreenRect_0x144.i.y = 0;
     mScreenRect_0x144.f.x = width;

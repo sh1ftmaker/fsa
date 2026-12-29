@@ -29,24 +29,23 @@ void OpeningNarration_8049E500::init() {
     fn_80128728(0);
 }
 
-// FIXME: 86.72 %, scheduling+regalloc; behaviour drift.
-// try.py class: scheduling+regalloc with reloc-name. The
-// original loads the 96.0f constant before the camera's byte at 0x179 is
-// stored (ours after), and the float pool (lbl_8053CAF8..CB18) and the state
-// jump table are @NNN in ours. Not yet pinned down; the .sdata2 order
-// probably depends on the unwritten fn_80128728, which uses the 0.5f, 0.0f,
-// 1.0f and 40.0f constants at lower addresses.
+// Limits the view to a box while no other camera request holds it. Same inline as in
+// act_princess_zelda_demo.cpp.
+static inline void camRange(f32 x0, f32 y0, f32 x1, f32 y1) {
+    Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
+    if (cam->mBlendBoxOn_0x840 == 0) {
+        cam->mBlendBoxOn_0x840 = 1;
+        cam->mBlendBox_0x844.set(x0, y0, x1, y1);
+        cam->mBlendWeight_0x854 = 1.0f;
+        cam->mMargin_0x1d4 = -1.0f;
+        cam->mMinHalfWidth_0x1d8 = -1.0f;
+    }
+}
+
 void OpeningNarration_8049E500::update() {
     DemoActorBase_8049D140::update();
     gGameRoot2_8053AB10->field_0x24->field_0x179 = 1;
-    Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-    if (camera->mBlendBoxOn_0x840 == 0) {
-        camera->mBlendBoxOn_0x840 = 1;
-        camera->mBlendBox_0x844.set(mPos.x, mPos.y - 96.0f, mPos.x, 96.0f + mPos.y);
-        camera->mBlendWeight_0x854 = 1.0f;
-        camera->mMargin_0x1d4 = -1.0f;
-        camera->mMinHalfWidth_0x1d8 = -1.0f;
-    }
+    camRange(mPos.x, mPos.y - 96.0f, mPos.x, 96.0f + mPos.y);
     if (field_0x230 <= 9) {
         cls_804A03A8* sub = gGameRoot2_8053AB10->field_0x30;
         if (sub->field_0x284 == 0) {

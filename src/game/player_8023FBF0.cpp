@@ -207,16 +207,9 @@ Player_804A6F38::~Player_804A6F38() {
     delete mSoundObj_0x1250;
 }
 
-// FIXME: 99.90 %, scheduling+regalloc; behaviour clean.
-// The original keeps the view's stage in a saved register and tests
-// isStageFlagSet's result as an int (cmpwi), ours reloads it and tests the bool
-// (clrlwi.). Besides the unit's float literals (@NNN vs lbl_, not yet in
-// pool order), only scheduling and register numbers differ: at two of the
-// seven isPlayerBitSet sites (the 2-player and the else branch) the original
-// loads field_0x4 before gGameRoot_8053AAF8 (the registers after them shift by one),
-// and the first 0x31-entry loop's setup makes the index 0 first and copies it
-// for the byte 0 (li r5,0 / mr r3,r5), ours loads li r6,0 / li r3,0 after
-// li r4,1.
+// FIXME: 99.96 %, regalloc only; behaviour clean.
+// The stage passed to the two isStageFlagSet calls sits in r29 (first call) and
+// r28 (second call) in the original, in r30 and r29 in ours.
 // The per-slot reset, run for every slot on scene enter and stage change
 // (fn_8023F78C). Picks the slot's part (field_0xcac, the partner mLeader_0xd60,
 // the pad owner mPadPlayer_0x11ec and the start state 0 or 1) from the game mode,
@@ -307,14 +300,8 @@ void Player_804A6F38::resetSlot_80254744() {
         }
     }
     field_0x11ea = 1;
-    mPos = mReturnPos_0x2c4;
-    mHeldPos_0x2f4 = mPos;
-    mRespawnPos_0xcbc = mHeldPos_0x2f4;
-    mLastTvPos_0xcb0 = mRespawnPos_0xcbc;
-    mDestPos_0xcd4 = mLastTvPos_0xcb0;
-    mDepartPos_0xcc8 = mDestPos_0xcd4;
-    field_0x32c = mDepartPos_0xcc8;
-    field_0xd1c = field_0x32c;
+    field_0xd1c = field_0x32c = mDepartPos_0xcc8 = mDestPos_0xcd4 = mLastTvPos_0xcb0 = mRespawnPos_0xcbc =
+        mHeldPos_0x2f4 = mPos = mReturnPos_0x2c4;
     if (field_0xd00 == 2) {
         mPos.z = 1.0f;
         field_0x32c.z = 1.0f;

@@ -72,48 +72,47 @@ u32 cls_800FE3EC::fn_800FE21C(u8 index) {
     return field_0x4[index]->mSpawnParam_0x90 >> 24;
 }
 
-// FIXME(shotgun): 88.9 %, missing/extra + reloc-name (the original has one shared tail for the *out copy)
+// Inlined into fn_800FE090, so the binary has no symbol for it: the name is descriptive, not original.
+static inline void advancePoint(cls_800FE3EC* rail, s32& result) {
+    u8 cur = rail->field_0x3;
+    u8 mode = rail->field_0x4[cur]->mSpawnParam_0x90 & 3;
+    result = 2;
+    if (cur == 0) {
+        result = 1;
+        if ((rail->field_0x4[rail->field_0x2 - 1]->mSpawnParam_0x90 & 3) == 2 && rail->field_0x1 == 1) {
+            rail->field_0x1 = 0;
+        }
+    } else if (cur == rail->field_0x2 - 1) {
+        result = 3;
+        if (mode != 1) {
+            if (mode != 2) {
+                return;
+            }
+            rail->field_0x1 ^= 1;
+        }
+    }
+    if (rail->field_0x1 == 0) {
+        rail->field_0x3++;
+    } else {
+        rail->field_0x3--;
+    }
+    if (rail->field_0x3 == rail->field_0x2) {
+        rail->field_0x3 = 0;
+    }
+    if (rail->field_0x3 == 0xFF) {
+        rail->field_0x3 = rail->field_0x2 - 1;
+    }
+}
+
 // 0x800FE090
 // auto_inline off: the original's stepAlongRail_800FDEA0 (bl at 0x800FDEFC) calls it out of line.
 #pragma auto_inline off
-// FIXME: 94.65 %, missing/extra; behaviour near.
 s32 cls_800FE3EC::fn_800FE090(const JGeometry::TVec3f* pos, JGeometry::TVec3f* out) {
     s32 result = 0;
     f32 dx = field_0x4[field_0x3]->mPos.x - pos->x;
     f32 dy = field_0x4[field_0x3]->mPos.y - pos->y;
     if (JGeometry::TUtil<f32>::sqrt(dx * dx + dy * dy) < 10.0f) {
-        u8 cur = field_0x3;
-        u8 mode = field_0x4[cur]->mSpawnParam_0x90 & 3;
-        result = 2;
-        bool advance = true;
-        if (cur == 0) {
-            result = 1;
-            if ((field_0x4[field_0x2 - 1]->mSpawnParam_0x90 & 3) == 2 && field_0x1 == 1) {
-                field_0x1 = 0;
-            }
-        } else if (cur == field_0x2 - 1) {
-            result = 3;
-            if (mode != 1) {
-                if (mode == 2) {
-                    field_0x1 ^= 1;
-                } else {
-                    advance = false;
-                }
-            }
-        }
-        if (advance) {
-            if (field_0x1 == 0) {
-                field_0x3++;
-            } else {
-                field_0x3--;
-            }
-            if (field_0x3 == field_0x2) {
-                field_0x3 = 0;
-            }
-            if (field_0x3 == 0xFF) {
-                field_0x3 = field_0x2 - 1;
-            }
-        }
+        advancePoint(this, result);
     }
     const JGeometry::TVec3f& p = field_0x4[field_0x3]->mPos;
     out->x = p.x;

@@ -255,7 +255,10 @@ static const u8 lbl_8048F1D8[4][10] = {
     { 3, 2, 1, 0, 5, 9, 8, 4, 7, 6 },
 };
 
-// FIXME(shotgun): 99.97 %, operands; behaviour near.
+// Unreferenced by the surviving code, but present in the original .rodata
+// between the tables above and the functions' own strings.
+static const char lbl_8048F200[] = "player_sob.bin";
+
 BattleHud_804B146C::BattleHud_804B146C()
     : field_0x210(0xFFFFFFFF)
     , field_0x214(0xFFFFFFFF)

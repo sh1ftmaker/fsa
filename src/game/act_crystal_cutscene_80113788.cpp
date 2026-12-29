@@ -344,10 +344,29 @@ void CrystalCutscene_8049D83C::vfunc_0x54() {
     }
 }
 
+static inline ActorBase_804A5770* findActorByActorId(u32 actorId) {
+    s32 serial = getActorManager_801F856C()->findSerialByActorId_801F7A08(actorId);
+    return getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+}
+
+// The SWEV actor (ACTOR_SWEV, the environment switch control) gets fn_802B3A3C
+// (compare BlizzardBattle_8049E7F0::notifySwev).
+static inline void notifySwev() {
+    ActorBase_804A5770* swev = findActorByActorId(ACTOR_SWEV);
+    if (swev != NULL) {
+        static_cast<EnvironmentSwitchControl_804A8638*>(swev)->fn_802B3A3C();
+    }
+}
+
+// The SEV2 actor (ACTOR_SEV2, the environment control 2) gets fn_802E43E0.
+static inline void notifySev2() {
+    ActorBase_804A5770* sev2 = findActorByActorId(ACTOR_SEV2);
+    if (sev2 != NULL) {
+        static_cast<EnvironmentControl2_804A9CD0*>(sev2)->fn_802E43E0();
+    }
+}
+
 // 0x80113EC4.
-// Still differs: `this` and the .rodata base take each other's register (r31 / r29), the loop
-// counters rotate with them, and case 6 zeroes field_0x233 from the loop counter's register.
-// FIXME(shotgun): 99.91 %, scheduling+regalloc; behaviour drift.
 void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
     switch (arg) {
     case 2:
@@ -370,16 +389,8 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
         field_0x2c4[1] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80464938[field_0x238], 0, 2, NULL, NULL, true, 0.5f);
         field_0x2c4[2] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80464948[field_0x238], 0, 2, NULL, NULL, true, 0.5f);
         field_0x2a4 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80464958[field_0x238], 0, 2, NULL, NULL, true, 1.0f);
-        s32 swevSerial = getActorManager_801F856C()->findSerialByActorId_801F7A08(ACTOR_SWEV);
-        ActorBase_804A5770* swev = getActorManager_801F856C()->findActorBySerial_801F666C(swevSerial);
-        if (swev != NULL) {
-            static_cast<EnvironmentSwitchControl_804A8638*>(swev)->fn_802B3A3C();
-        }
-        s32 sev2Serial = getActorManager_801F856C()->findSerialByActorId_801F7A08(ACTOR_SEV2);
-        ActorBase_804A5770* sev2 = getActorManager_801F856C()->findActorBySerial_801F666C(sev2Serial);
-        if (sev2 != NULL) {
-            static_cast<EnvironmentControl2_804A9CD0*>(sev2)->fn_802E43E0();
-        }
+        notifySwev();
+        notifySev2();
         startSound_801F0E34(0x400D5, 0);
         break;
     }
@@ -439,22 +450,7 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
             releaseEmitter_801EE434(field_0x29c);
             field_0x29c = NULL;
         }
-        for (s32 i = 0; i < 7; i++) {
-            releaseEmitter_801EE434(field_0x2a8[i]);
-            field_0x2a8[i] = NULL;
-            if (i < 2) {
-                releaseEmitter_801EE434(field_0x2e8[i]);
-                field_0x2e8[i] = NULL;
-            }
-            if (i < 3) {
-                releaseEmitter_801EE434(field_0x2c4[i]);
-                field_0x2c4[i] = NULL;
-            }
-            if (i < 5) {
-                releaseEmitter_801EE434(field_0x2d0[i]);
-                field_0x2d0[i] = NULL;
-            }
-        }
+        releaseEmitterArrays(this);
         if (field_0x2a4 != NULL) {
             releaseEmitter_801EE434(field_0x2a4);
             field_0x2a4 = NULL;

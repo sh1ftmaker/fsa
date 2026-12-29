@@ -14,14 +14,17 @@ static inline void setRotScaleMtxS16(Mtx m, s16 x, s16 y, s16 z, f32 scaleX, f32
     f32 cx = JMath::sincosTable_.cosShort(x);
     f32 cy = JMath::sincosTable_.cosShort(y);
     f32 cz = JMath::sincosTable_.cosShort(z);
+    f32 sxsy = sx * sy;
+    f32 cxcz = cx * cz;
+    f32 cxsz = cx * sz;
     m[0][0] = scaleX * (cy * cz);
     m[1][0] = scaleX * (cy * sz);
     m[2][0] = scaleX * -sy;
-    m[0][1] = scaleY * (sx * sy * cz - cx * sz);
-    m[1][1] = scaleY * (sx * sy * sz + cx * cz);
+    m[0][1] = scaleY * (sxsy * cz - cxsz);
+    m[1][1] = scaleY * (sxsy * sz + cxcz);
     m[2][1] = scaleY * (sx * cy);
-    m[0][2] = scaleZ * (cx * cz * sy + sx * sz);
-    m[1][2] = scaleZ * (cx * sz * sy - sx * cz);
+    m[0][2] = scaleZ * (cxcz * sy + sx * sz);
+    m[1][2] = scaleZ * (cxsz * sy - sx * cz);
     m[2][2] = scaleZ * (cx * cy);
 }
 
@@ -159,8 +162,8 @@ void ExtendingLift_804A78B0::update() {
     }
 }
 
-// FIXME: 96.53 %, scheduling+regalloc; behaviour clean.
-// instruction scheduling and register allocation in setRotScaleMtxS16 and sprite setup.
+// FIXME: 99.95 %, scheduling; behaviour clean.
+// The loads of field_0x230.x and field_0x230.y for setRotScaleMtxS16 are swapped.
 void ExtendingLift_804A78B0::draw() {
     SpriteParams_801F5AE0 params;
     params.field_0x1d = -1;

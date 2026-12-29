@@ -221,13 +221,16 @@ bool HorseRaceTable_80215E48::fn_80215C6C(s32 index) {
     return checkWatchRecord(mEntries[index].mWatch);
 }
 
-// FIXME: 93.62 %, scheduling+regalloc; behaviour clean.
-// The original loads mCentis (lbz 0x25) right after
-// mSeconds, before the second save-row index load; ours loads it after.
+// FIXME: 98.32 %, scheduling+regalloc; behaviour clean.
+// The original loads mSeconds (lbz 0x24) before mCentis (lbz 0x25); ours loads
+// mCentis first. Registers r3-r6 differ with it.
 void HorseRaceTable_80215E48::fn_80215BCC(s32 index) {
     if (mEntries[index].mWatch.mStopped != 0 && !mEntries[index].mWatch.fn_801ED7B0()) {
-        lbl_8050EC80.mFiles[lbl_8050EC80.mCurrentFile].field_0x59 = mEntries[index].mWatch.mSeconds;
-        lbl_8050EC80.mFiles[lbl_8050EC80.mCurrentFile].field_0x58 = mEntries[index].mWatch.mCentis;
+        u8 seconds;
+        u8 centis;
+        getWatchTime(mEntries[index].mWatch, &seconds, &centis);
+        lbl_8050EC80.mFiles[lbl_8050EC80.mCurrentFile].field_0x59 = seconds;
+        lbl_8050EC80.mFiles[lbl_8050EC80.mCurrentFile].field_0x58 = centis;
         getGameView_802D6A9C()->fn_802D7844(1, mEntries[index].mId);
     }
 }

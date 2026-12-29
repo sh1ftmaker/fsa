@@ -83,16 +83,14 @@ inline bool SlimeManager_804A5BD8::checkTrigger() {
 }
 
 inline void SlimeManager_804A5BD8::calcCenter(f32* outX, f32* outY) {
-    s32 serial;
     JGeometry::TVec2f sum;
     sum.x = 0.0f;
     sum.y = 0.0f;
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
         if (!mSlots[i].mUsed && !mSlots[i].mDone) {
-            serial = mSlots[i].getSerial();
-            if (serial >= 0) {
-                ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+            if (mSlots[i].getSerial() >= 0) {
+                ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(mSlots[i].getSerial());
                 if (actor != NULL) {
                     count++;
                     sum.x += actor->mPos.x;
@@ -201,8 +199,6 @@ void SlimeManager_804A5BD8::vfunc_0xA8() {
     }
 }
 
-// FIXME: 99.11 %, regalloc-only; behaviour clean.
-// (regalloc-only). r25-r28 shifted by 1 in calcCenter loops and f2/f3/f4 vs f30/f31 in offset addition.
 void SlimeManager_804A5BD8::fn_80208520(JGeometry::TVec2f* outPos, JGeometry::TVec2f* outStep) {
     if (field_0x2ac == 0) {
         outStep->x = 0.0f;
@@ -231,16 +227,11 @@ void SlimeManager_804A5BD8::fn_80208520(JGeometry::TVec2f* outPos, JGeometry::TV
         offset.y -= 48.0f;
         break;
     }
-    center.x += offset.x;
-    center.y += offset.y;
-    center.x -= 1.5f * outStep->x;
-    center.y -= 1.5f * outStep->y;
-    outPos->x = center.x;
-    outPos->y = center.y;
+    outPos->set(center.x + offset.x - 1.5f * outStep->x, center.y + offset.y - 1.5f * outStep->y);
 }
 
-// FIXME: 99.09 %, operands; behaviour clean.
-// FIXME: r26/r27 regalloc swap in loops and stack frame offset swap (0xc vs 0x1c) between chooseDir and case 4.
+// FIXME: 99.93 %, operands; behaviour clean.
+// Stack offset swap (0xc vs 0x1c) between chooseDir's center and case 4's pos.
 void SlimeManager_804A5BD8::setState_80208244(int state) {
     switch (state) {
     case 1:

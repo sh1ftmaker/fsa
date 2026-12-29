@@ -1134,7 +1134,6 @@ void PhantomGanon_804A1318::update() {
     }
 }
 
-// FIXME(shotgun): 95.87 %, scheduling+regalloc; behaviour drift.
 void PhantomGanon_804A1318::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -1180,7 +1179,10 @@ void PhantomGanon_804A1318::draw() {
         params.field_0x30 = 14;
         setScaleMtx(mtx, field_0x2ac.x, field_0x2ac.y, field_0x2ac.y);
         params.mMtx = mtx;
-        params.field_0x10.set(0xFF, 0xFF, 0xFF, (u8)field_0x290);
+        params.field_0x10.r = 0xFF;
+        params.field_0x10.g = 0xFF;
+        params.field_0x10.b = 0xFF;
+        params.field_0x10.a = field_0x290;
         drawSpriteRes_801EFD34(res, &params, -1, scaleX, scaleY, 0.0f);
     }
 }

@@ -168,7 +168,7 @@ void SmallKey_804A8CD8::fn_802C5284() {
 }
 
 // 0x802C4498.
-// FIXME(shotgun): 99.93 %, missing/extra; behaviour near.
+// FIXME(shotgun): 99.94 %, missing/extra; behaviour near.
 void SmallKey_804A8CD8::update() {
     s32 i;
     field_0x2ad = 0xFF;
@@ -419,19 +419,13 @@ void SmallKey_804A8CD8::update() {
         return;
     }
     if (field_0x240 >= 2 && field_0x240 != 9 && getField_0x4() < 8) {
-        JGeometry::TVec3f focus(mPos.x, mPos.y - mPos.z, 0.0f);
-        gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&focus);
+        gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&JGeometry::TVec3f(mPos.x, mPos.y - mPos.z, 0.0f));
     }
     if (field_0x2b5 != 0) {
         field_0x294++;
         if (field_0x294 >= 11400) {
             field_0x294 = 0;
-            field_0x2b0 = true;
-            {
-                JGeometry::TVec2f pos(field_0x230.x, field_0x230.y);
-                s32 layer = getField_0x238();
-                getGameView_802D6A9C()->fn_802D6C10(pos, layer);
-            }
+            fn_802C2BD0();
             registerWithView();
         }
     }

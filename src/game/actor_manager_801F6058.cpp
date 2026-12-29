@@ -117,7 +117,7 @@ void ActorManager_804A5800::fn_801F8E4C() {
     field_0x3041 = 0;
 }
 
-// FIXME(shotgun): 99.28 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.73 %, regalloc in the inlined fn_801F8448 (list pass); behaviour clean.
 // The per-frame update pass. Clears the per-frame serial list (mPushSerials_0x201c), steps the
 // collision box lists, then updates each live actor: with GameView's isInTransition_802DCD0C only those
 // flagged for it (0x11E / 0xC4 / 0xCC); otherwise all of them unless paused (0x11F keeps them
@@ -145,7 +145,8 @@ void ActorManager_804A5800::fn_801F871C() {
     }
     fn_8020D58C()->fn_8020D660();
     fn_8021F064()->fn_8021F130();
-    fn_80204638()->mCount = 0;
+    cls_80204638* positions = fn_80204638();
+    positions->mCount = 0;
     if (!paused) {
         getShadowLinkFight_801C0D70()->fn_801C0DCC();
     }

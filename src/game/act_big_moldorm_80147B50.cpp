@@ -162,7 +162,6 @@ void BigMoldorm_8049F6C8::init() {
     }
 }
 
-// FIXME(shotgun): 99.90 %, regalloc-only; behaviour clean.
 void BigMoldorm_8049F6C8::fn_8014A2CC(s32 flag) {
     s32 i;
     s32 base = 0;
@@ -190,7 +189,9 @@ void BigMoldorm_8049F6C8::fn_8014A2CC(s32 flag) {
         field_0x2c0[i + 1].z = field_0x3d8[index].z;
         field_0x2ac[i + 1] = field_0x338[index];
         if (flag != 0) {
-            field_0x2c0[i + 1].z = field_0x3d8[(s32)(lbl_8049F640[i] / 4.0f)].z;
+            s32 zIndex = lbl_8049F640[i];
+            zIndex /= 4.0f;
+            field_0x2c0[i + 1].z = field_0x3d8[zIndex].z;
         }
         if (i < 5) {
             if (mEmitters798[i] == NULL) {
@@ -212,7 +213,9 @@ void BigMoldorm_8049F6C8::fn_8014A2CC(s32 flag) {
         setEmitterPos_8013CB44(mEmitters7c0[j], &field_0x2c0[7], 0, 0, true);
     }
     if (flag != 0) {
-        field_0x2c0[7].z = field_0x3d8[(s32)(*last / 4.0f)].z;
+        s32 zIndex = *last;
+        zIndex /= 4.0f;
+        field_0x2c0[7].z = field_0x3d8[zIndex].z;
     }
     field_0x2c0[0].x = field_0x3d8[0].x;
     field_0x2c0[0].y = field_0x3d8[0].y;

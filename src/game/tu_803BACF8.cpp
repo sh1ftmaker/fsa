@@ -435,17 +435,22 @@ bool isSaveChecksumValid_803BADAC(SaveFile_803B950C* file) {
     return ((sum ^ file->field_0xc0) | (inverse ^ file->field_0xc4)) == 0;
 }
 
-// Writes the checksum words of files[file].
-// FIXME: 94.78 %, regalloc-only; behaviour clean.
-void writeSaveChecksum_803BACF8(SaveFile_803B950C* files, u8 file) {
-    SaveFile_803B950C* f = &files[file];
-    u32 inverse = 0;
-    u32 sum = 0;
-    const u8* bytes = (const u8*)f; // byte view for the checksum
+// Sums the bytes of a save file ahead of its checksum words, and their complements.
+static inline void calcSaveChecksum(const u8* bytes, u32* sum, u32* inverse) {
+    *inverse = 0;
+    *sum = 0;
     for (int i = 0; i < 0xC0; i++, bytes++) {
-        sum += *bytes;
-        inverse += ~*bytes;
+        *sum += *bytes;
+        *inverse += ~*bytes;
     }
+}
+
+// Writes the checksum words of files[file].
+void writeSaveChecksum_803BACF8(SaveFile_803B950C* files, u8 file) {
+    u32 inverse;
+    u32 sum;
+    SaveFile_803B950C* f = &files[file];
+    calcSaveChecksum((const u8*)f, &sum, &inverse);
     f->field_0xc4 = inverse;
     f->field_0xc0 = sum;
 }

@@ -1941,6 +1941,7 @@ void ConnectScreen_804B0F10::fn_803F59A0() {
 // (field_0x1ac) bounces with field_0x240[0] and shows its lit version at
 // 80 * the fade; the others show the plain one.
 void ConnectScreen_804B0F10::fn_803F5410() {
+    f32 lit;
     f32 alpha;
     f32 t;
     if (mState_0x1c4 != 2) {
@@ -1970,20 +1971,20 @@ void ConnectScreen_804B0F10::fn_803F5410() {
     } else {
         bounce = 0;
     }
-    f32 lit = 80.0f * t;
+    lit = 80.0f * t;
     f32 offset = 5.0f * (f32)(bounce * bounce) / 25.0f;
     for (s32 i = 0; i < 3; i++) {
         if (i == field_0x1ac) {
             f32 x = mScreen->search(lbl_804798C0[i])->getBounds()->i.x;
             mScreen->search(lbl_804798C0[i])->move(x, mPnopbY_0x124[i] + offset);
             if (i == 0) {
-                x = mScreen->search('Pscuro02')->getBounds()->i.x;
-                mScreen->search('Pscuro02')->move(x, mPscuro02Y_0xf0 + offset);
+                f32 shadeX = mScreen->search('Pscuro02')->getBounds()->i.x;
+                mScreen->search('Pscuro02')->move(shadeX, mPscuro02Y_0xf0 + offset);
             } else {
                 f32 top = mScreen->search(lbl_804798C0[0])->getBounds()->i.y;
                 f32 y = mPscuro02Y_0xf0 + mScreen->search(lbl_804798C0[i])->getBounds()->i.y - top;
-                x = mScreen->search('Pscuro02')->getBounds()->i.x;
-                mScreen->search('Pscuro02')->move(x, y);
+                f32 shadeX = mScreen->search('Pscuro02')->getBounds()->i.x;
+                mScreen->search('Pscuro02')->move(shadeX, y);
             }
             mScreen->search(lbl_804798D8[i])->hide();
             mScreen->search(lbl_804798F0[i])->show();

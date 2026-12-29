@@ -16,10 +16,6 @@ s32 lbl_804A2B08[4] = {0, 1, 2, 1};
 
 s32 lbl_804C6330[4];
 
-static inline bool talk(const s32& player, u32 msg, s32 serial, s32 layer, const JGeometry::TVec3f& pos, u32 flags) {
-    return openMessage_8038AD24(player, msg, serial, layer, pos, flags);
-}
-
 static inline void facePlayer(ShootingGallery_804A2B18* self, s32 player) {
     JGeometry::TVec3f diff;
     f32 dist;
@@ -37,6 +33,48 @@ static inline void facePlayer(ShootingGallery_804A2B18* self, s32 player) {
             self->mDir_0x98 = 0;
         }
     }
+}
+
+// The three player loops below were inlined: the original copies one zeroed register to the other (mr).
+// The names are ours.
+static inline s32 isAnyPlayerOnMainLayer() {
+    s32 result = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (isPlayerActive_8023F264(i) && getPlayerLayer_8023DE58(i) < 8) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+static inline s32 countFinishedPlayers() {
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        s32 slot = fn_8022F340(i);
+        if (lbl_804C6330[slot] >= 10) {
+            lbl_8053ABB8[i] = 1;
+        }
+        if (lbl_8053ABB8[i] == 1 || hasPlayerLeader_8022F514(i)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+static inline s32 countHalfwayPlayers() {
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (lbl_804C6330[i] >= 5 || hasPlayerLeader_8022F514(i)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// A random value in [0, 1). The original has this extra inline level: the union slots of the draws
+// come after the locals of the last facePlayer. The name is ours.
+static inline f32 randomUnit() {
+    return gGameRoot_8053AAF8->mRandom.get_ufloat_1();
 }
 
 static inline void setCameraScriptBox(const JGeometry::TBox2f& box) {
@@ -137,10 +175,9 @@ ShootingGallery_804A2B18::~ShootingGallery_804A2B18() {
     }
 }
 
-// FIXME: 98.68 %, missing/extra + reloc-name; behaviour drift.
-// The original reloads mPos.z for savedPos.z at the top (ours reuses the load made for pos), and in
-// case 3 it copies the zeroed loop counter into the flag/count register (mr) where ours loads 0 twice;
-// stack slots of the by-value position temporaries and the loop registers differ.
+// FIXME: 99.55 %, regalloc-only.
+// The loop counters and flags of the player loops use other saved registers (r26-r30), and the
+// position copies at the top use other float registers.
 void ShootingGallery_804A2B18::fn_8019F3AC() {
     JGeometry::TVec3f pos = getPos();
     int i;
@@ -184,7 +221,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
             if (!fn_802300EC(field_0x250)) {
                 break;
             }
-            if (!talk(field_0x250, 0x342, mSerial, mLayer_0x4, pos, 0)) {
+            if (!openMessage_8038AD24(field_0x250, 0x342, getSerial(), getField_0x4(), pos, 0)) {
                 break;
             }
             facePlayer(this, field_0x250 + 1);
@@ -195,7 +232,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
             if (field_0x250 < 0) {
                 break;
             }
-            if (!talk(field_0x250, 0x334, mSerial, mLayer_0x4, pos, 0)) {
+            if (!openMessage_8038AD24(field_0x250, 0x334, getSerial(), getField_0x4(), pos, 0)) {
                 break;
             }
             facePlayer(this, field_0x250 + 1);
@@ -257,13 +294,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
         mPos.y = savedPos.y;
         mPos.z = savedPos.z;
 
-        s32 anyOnScreen = 0;
-        for (s32 i = 0; i < 4; i++) {
-            if (isPlayerActive_8023F264(i) && getPlayerLayer_8023DE58(i) < 8) {
-                anyOnScreen = 1;
-            }
-        }
-        if (anyOnScreen == 0) {
+        if (!isAnyPlayerOnMainLayer()) {
             visibleBox = getGameView_802D6A9C()->mVisibleBox;
             setCameraScriptBox(visibleBox);
             if (field_0x260 == 0) {
@@ -276,17 +307,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
             }
         }
 
-        s32 doneCount = 0;
-        for (s32 i = 0; i < 4; i++) {
-            s32 slot = fn_8022F340(i);
-            if (lbl_804C6330[slot] >= 10) {
-                lbl_8053ABB8[i] = 1;
-            }
-            if (lbl_8053ABB8[i] == 1 || hasPlayerLeader_8022F514(i)) {
-                doneCount++;
-            }
-        }
-        if (doneCount >= 4) {
+        if (countFinishedPlayers() >= 4) {
             field_0x25c++;
             if (field_0x25c > 70) {
                 field_0x2ac = -1;
@@ -313,14 +334,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
         }
 
         if (field_0x258 == 0) {
-            s32 halfCount;
-            s32 i;
-            for (i = 0, halfCount = 0; i < 4; i++) {
-                if (lbl_804C6330[i] >= 5 || hasPlayerLeader_8022F514(i)) {
-                    halfCount++;
-                }
-            }
-            if (halfCount >= 4) {
+            if (countHalfwayPlayers() >= 4) {
                 playSe_801F0D20(0x3f);
                 gAudioMgr_8053AF80->fn_80458508(1);
                 field_0x258 = 1;
@@ -329,7 +343,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
 
         if (mTimers[1] == 0) {
             s32 dir;
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            if (randomUnit() < 0.5f) {
                 savedPos.x = 360.0f;
                 dir = 1;
             } else {
@@ -361,7 +375,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
             field_0x250++;
             if (field_0x250 >= 3) {
                 field_0x250 = 0;
-                mTimers[2] = (s32)(30.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 90;
+                mTimers[2] = (s32)(30.0f * randomUnit()) + 90;
             }
         }
 
@@ -397,7 +411,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
             }
             fn_8022FE80(field_0x2ac, getPlayerLayer_8023DE58(field_0x2ac), mSerial, false, false);
             if (field_0x2ac == fn_8022FD8C(mSerial)) {
-                talk(field_0x2ac, 0x337, mSerial, mLayer_0x4, pos, 2);
+                openMessage_8038AD24(field_0x2ac, 0x337, getSerial(), getField_0x4(), pos, 2);
                 mState = 5;
             }
         }
@@ -426,7 +440,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
         if (!fn_802300EC(field_0x250)) {
             break;
         }
-        if (!talk(field_0x250, 0x338, mSerial, mLayer_0x4, pos, 0)) {
+        if (!openMessage_8038AD24(field_0x250, 0x338, getSerial(), getField_0x4(), pos, 0)) {
             break;
         }
         facePlayer(this, field_0x250 + 1);

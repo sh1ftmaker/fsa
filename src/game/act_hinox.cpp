@@ -65,8 +65,6 @@ void Hinox_8049F9B4::init() {
     mState = 0;
 }
 
-// FIXME(shotgun): 99.71 %, scheduling+regalloc; behaviour clean.
-// Still differs: the saved x/z registers, and the order of the vel.x/vel.y stores.
 // The tail repeats vfunc_0x44: calling it instead puts the two vectors in swapped stack slots.
 Hinox_8049F9B4::~Hinox_8049F9B4() {
     releasePlayer();
@@ -74,7 +72,8 @@ Hinox_8049F9B4::~Hinox_8049F9B4() {
     if (serial >= 0) {
         ActorBase_804A5770* held = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
         if (held != NULL) {
-            JGeometry::TVec3f vel(0.0f, 0.0f, 0.0f);
+            JGeometry::TVec3f vel;
+            vel.zero();
             vel.z = 3.0f;
             held->mVel_0x3c = vel;
             field_0x250 = -1;
@@ -107,9 +106,10 @@ inline s32 Hinox_8049F9B4::releasePlayer() {
         releaseDir.set(0.0f, -15.0f, 0.0f);
     }
     if (field_0x254 >= 0) {
-        f32 x = mPos.x;
-        f32 y = mPos.y;
-        f32 z = mPos.z;
+        f32 z, y, x;
+        x = mPos.x;
+        y = mPos.y;
+        z = mPos.z;
         mPos.set(*getPlayerPos_8023E724(field_0x254));
         if (sweepMapBox_801F2618(NULL, false)) {
             f32 angle = JMath::atanTable_.atan2_(x - mPos.x, y - mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());

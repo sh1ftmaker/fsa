@@ -528,10 +528,10 @@ void ChiefSoldier_804A0B90::fn_80174220() {
             if (fn_80235448(player)) {
                 continue;
             }
-            f32 x0 = mBox.i.x + getPos().x;
-            f32 y0 = mBox.i.y + getPos().y;
-            f32 x1 = mBox.f.x + getPos().x;
-            f32 y1 = mBox.f.y + getPos().y;
+            f32 y0 = getBox().i.y + mPos.y;
+            f32 y1 = getBox().f.y + mPos.y;
+            f32 x0 = getBox().i.x + mPos.x;
+            f32 x1 = getBox().f.x + mPos.x;
             JGeometry::TVec2f center(0.5f * (x0 - x1) + x1, 0.5f * (y0 - y1) + y1);
             if (fn_80237948(player, &center)) {
                 fn_80230FD0(player, 0x20002);

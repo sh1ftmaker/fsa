@@ -120,21 +120,25 @@ static const s8 lbl_80540E28[8] = {
 
 // The rotation of game/RotMatrix.h's setRotScaleMtx, with the angles as s16
 // read from JMath's sincos table and a scale per column.
-static inline void setRotScaleMtxS16(Mtx m, s16 x, s16 y, s16 z, f32 scaleX, f32 scaleY, f32 scaleZ) {
-    f32 sx = JMath::sincosTable_.sinShort(x);
-    f32 sy = JMath::sincosTable_.sinShort(y);
-    f32 sz = JMath::sincosTable_.sinShort(z);
-    f32 cx = JMath::sincosTable_.cosShort(x);
-    f32 cy = JMath::sincosTable_.cosShort(y);
-    f32 cz = JMath::sincosTable_.cosShort(z);
+static inline void setRotScaleMtxS16(Mtx m, f32 scaleX, f32 scaleY, f32 scaleZ, s16 x, s16 y, s16 z) {
+    f32 cz, cy, cx, sz, sy, sx;
+    sx = JMath::sincosTable_.sinShort(x);
+    sy = JMath::sincosTable_.sinShort(y);
+    sz = JMath::sincosTable_.sinShort(z);
+    cx = JMath::sincosTable_.cosShort(x);
+    cy = JMath::sincosTable_.cosShort(y);
+    cz = JMath::sincosTable_.cosShort(z);
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
     m[0][0] = scaleX * (cy * cz);
     m[1][0] = scaleX * (cy * sz);
     m[2][0] = scaleX * -sy;
-    m[0][1] = scaleY * (sx * sy * cz - cx * sz);
-    m[1][1] = scaleY * (sx * sy * sz + cx * cz);
+    m[0][1] = scaleY * (sxsy * cz - cxsz);
+    m[1][1] = scaleY * (sxsy * sz + cxcz);
     m[2][1] = scaleY * (sx * cy);
-    m[0][2] = scaleZ * (cx * cz * sy + sx * sz);
-    m[1][2] = scaleZ * (cx * sz * sy - sx * cz);
+    m[0][2] = scaleZ * (cxcz * sy + sx * sz);
+    m[1][2] = scaleZ * (cxsz * sy - sx * cz);
     m[2][2] = scaleZ * (cx * cy);
 }
 
@@ -236,8 +240,6 @@ void BTINPC_804A927C::update() {
     }
 }
 
-// FIXME: 97.62 %, scheduling+regalloc; behaviour clean.
-// FIXME: register choice and order in the inlined setRotScaleMtxS16 differ.
 void BTINPC_804A927C::draw() {
     if (field_0x230 == 1) {
         Mtx mtx;
@@ -247,7 +249,10 @@ void BTINPC_804A927C::draw() {
         params.field_0x24 = 1;
         if (field_0x234 >= 0x1B && field_0x234 <= 0x1E) {
             PSMTXIdentity(mtx);
-            setRotScaleMtxS16(mtx, 0, field_0x248, 0, field_0x24c, getField_0x250(), field_0x254);
+            f32 scaleX = field_0x24c;
+            f32 scaleY = field_0x250;
+            f32 scaleZ = field_0x254;
+            setRotScaleMtxS16(mtx, scaleX, scaleY, scaleZ, 0, field_0x248, 0);
             params.mMtx = mtx;
         } else if (field_0x234 == 0x15) {
             params.field_0x2d = 1;

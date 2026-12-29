@@ -708,7 +708,7 @@ s32 FireRodFire_804A89F0::fn_802BA9F0() {
     return field_0x260;
 }
 
-// FIXME(shotgun): 99.16 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME: layer/serial and the second copy of cell are in other registers; the id table is lbl_8046D398 in the target.
 bool FireRodFire_804A89F0::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     u32 ignoreIds[5] = {'TOMI', 'IPOT', 'WDRY', 'ICEB', 'NULL'};
     if (field_0x264 != 1) {
@@ -728,8 +728,7 @@ bool FireRodFire_804A89F0::isBlocked_0x4C(const s32 layer, const JGeometry::TVec
                 cellToPos_80226CA8(cell, mLayer_0x4, &tmp);
                 tmp.x += 8.0f;
                 tmp.y += 8.0f;
-                JGeometry::TVec3f spawnPos(tmp);
-                vfunc_0x54(&spawnPos, false);
+                vfunc_0x54(&JGeometry::TVec3f(tmp), false);
                 field_0x254 = 5;
                 field_0x291 = 1;
                 return true;
@@ -748,8 +747,7 @@ bool FireRodFire_804A89F0::isBlocked_0x4C(const s32 layer, const JGeometry::TVec
                 cellToPos_80226CA8(cell, mLayer_0x4, &tmp);
                 tmp.x += 8.0f;
                 tmp.y += 8.0f;
-                JGeometry::TVec3f spawnPos(tmp);
-                vfunc_0x54(&spawnPos, true);
+                vfunc_0x54(&JGeometry::TVec3f(tmp), true);
                 return false;
             }
             field_0x27c = lbl_8046CB88[field_0x288];

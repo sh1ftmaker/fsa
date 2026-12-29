@@ -210,10 +210,12 @@ void Cucco_804AB8C0::vfunc_0x10() {
 
 // Not in the binary: fn_80332A60 inlines it.
 inline bool Cucco_804AB8C0::checkActorHit() {
+    ActorBase_804A5770* other;
+    s32 serial;
     bool hit = false;
-    s32 serial = getActorManager_801F856C()->findOverlappingActor_801F82CC(this, field_0x195, 32.0f);
+    serial = getActorManager_801F856C()->findOverlappingActor_801F82CC(this, field_0x195, 32.0f);
     if (serial >= 0 && serial != mSerial) {
-        ActorBase_804A5770* other = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+        other = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
         bool isFlame = false;
         if (other == NULL) {
             return false;
@@ -222,7 +224,8 @@ inline bool Cucco_804AB8C0::checkActorHit() {
             isFlame = true;
         }
         if (isFlame) {
-            JGeometry::TVec3f from(0.0f, 0.0f, 0.0f);
+            JGeometry::TVec3f from;
+            from.zero();
             other->getBoxCenter_801F3128((JGeometry::TVec2f*)&from);
             from -= other->mVel_0x3c;
             hit = takeHit_801F37AC(other->mParamAtcn_0x118, &from, 0, other->field_0x168, other->field_0x110);
@@ -234,8 +237,6 @@ inline bool Cucco_804AB8C0::checkActorHit() {
     return hit;
 }
 
-// Differs only in the registers of checkActorHit's hit (r29) and serial/other (r28), swapped in ours.
-// FIXME: 99.79 %, scheduling+regalloc; behaviour clean.
 void Cucco_804AB8C0::fn_80332A60() {
     if (updateHitReaction_801F3D94(true) == 0 && field_0x284 <= 0 && !field_0xc4) {
         field_0xb0 = 0x41302;

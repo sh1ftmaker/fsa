@@ -174,12 +174,29 @@ Manhandla_804A2FB0::~Manhandla_804A2FB0() {
     }
 }
 
-// FIXME(shotgun): 99.92 %, regalloc-only; behaviour drift.
+// Spawns an 'OKTM' actor and sets its velocity and direction from field_0x2b4.
+static inline void spawnOktm(Manhandla_804A2FB0* self) {
+    s32 serial = getActorManager_801F856C()->spawnActor_801F9484('OKTM', self->mLayer_0x4, &self->mPos, 4, -1, -1);
+    if (serial >= 0) {
+        ActorBase_804A5770* oktm = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+        if (oktm != 0) {
+            JGeometry::TVec3f vel;
+            vel.x = 3.0f * JMASSin(32768.0f + self->field_0x2b4);
+            vel.y = 3.0f * JMASCos(32768.0f + self->field_0x2b4);
+            vel.z = 0.0f;
+            oktm->mVel_0x3c = vel;
+            oktm->mDir_0x98 = angleToDir_801F681C(self->field_0x2b4);
+        }
+    }
+}
+
+// FIXME: 99.97 %, regalloc-only: the first parentSerial is in r29, the original has r30.
 void Manhandla_804A2FB0::fn_801A9CF4() {
+    s32 parentSerial;
     mLife = 10000;
     updateHitReaction_801F3D94(0);
     if (field_0x250 > 0 && field_0x26c == 0) {
-        s32 parentSerial = getField_0x268();
+        parentSerial = field_0x268;
         if (parentSerial >= 0) {
             Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(parentSerial));
             if (parent != 0 && parent->field_0x250 > 0) {
@@ -218,7 +235,7 @@ void Manhandla_804A2FB0::fn_801A9CF4() {
         field_0x230 = 6;
         // fallthrough
     case 6:
-        s32 parentSerial = getField_0x268();
+        parentSerial = field_0x268;
         if (parentSerial >= 0) {
             Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(parentSerial));
             if (parent != 0 && parent->field_0x250 <= 0) {
@@ -237,7 +254,7 @@ void Manhandla_804A2FB0::fn_801A9CF4() {
         break;
     case 8:
         if (field_0x250 == 0) {
-            s32 parentSerial = getField_0x268();
+            parentSerial = field_0x268;
             if (parentSerial >= 0) {
                 Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(parentSerial));
                 if (parent != 0) {
@@ -261,18 +278,7 @@ void Manhandla_804A2FB0::fn_801A9CF4() {
         if (field_0x2b0 != 0) {
             if (field_0x244 == 0) {
                 startSound_801F0E34(0x5002E, 0);
-                s32 serial = getActorManager_801F856C()->spawnActor_801F9484('OKTM', mLayer_0x4, &mPos, 4, -1, -1);
-                if (serial >= 0) {
-                    ActorBase_804A5770* oktm = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
-                    if (oktm != 0) {
-                        JGeometry::TVec3f vel;
-                        vel.x = 3.0f * JMASSin(32768.0f + field_0x2b4);
-                        vel.y = 3.0f * JMASCos(32768.0f + field_0x2b4);
-                        vel.z = 0.0f;
-                        oktm->mVel_0x3c = vel;
-                        oktm->mDir_0x98 = angleToDir_801F681C(field_0x2b4);
-                    }
-                }
+                spawnOktm(this);
             }
             setMode(2);
             field_0x230 = 11;

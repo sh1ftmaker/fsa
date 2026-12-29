@@ -62,6 +62,25 @@ inline void BlizzardBattle_8049E7F0::runPhase() {
     }
 }
 
+// Hits every active player on the actor's layer.
+static inline void hitPlayers(BlizzardBattle_8049E7F0* self) {
+    for (s32 i = 0; i < 4; i++) {
+        if (self->mLayer_0x4 != getPlayerLayer_8023DE58(i) || !isPlayerActive_8023F264(i) || fn_80230188(i) || fn_8022F478(i) ||
+            fn_80236D14(i))
+        {
+            continue;
+        }
+        JGeometry::TVec3f* player = getPlayerPos_8023E724(i);
+        JGeometry::TVec2<f32> p;
+        p.x = player->x;
+        p.y = player->y;
+        p.x += 0.1f;
+        p.y -= 0.1f;
+        hitPlayerGroup_80238548(i, 1, &p, 1);
+        lbl_80529DEC.field_0x239 |= (u8)(1 << i);
+    }
+}
+
 BlizzardBattle_8049E7F0::BlizzardBattle_8049E7F0() {
     field_0x230 = 0;
     field_0x231 = 0;
@@ -91,9 +110,8 @@ void BlizzardBattle_8049E7F0::init() {
     }
 }
 
-// Same instructions as the original; register numbers and the order of a few
-// loads/stores still differ (spawnPuff's position, the frame limit compare).
-// FIXME: 98.46 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.99 %, reloc-name; behaviour clean.
+// Only the 0.1f literal's place in the pool differs (swapped with init's 0.5f).
 void BlizzardBattle_8049E7F0::update() {
     ActorBase_804A5770::update();
     switch (field_0x234) {
@@ -109,33 +127,26 @@ void BlizzardBattle_8049E7F0::update() {
             }
         }
         break;
-    case 1:
+    case 1: {
         if (getScreenFlagBit_0x3C() > 0 && !isScreenFlagSet_0x34()) {
             field_0x234 = 0;
             runPhase();
         }
         startSound_801F0E34(0x30032, 0);
         field_0x238++;
-        if (field_0x238 >= (field_0x230 != 0 ? 0x3E8 : 0x12C)) {
+        s32 limit = 0x12C;
+        if (field_0x230 != 0) {
+            limit = 0x3E8;
+        }
+        if (field_0x238 >= limit) {
             field_0x234 = 2;
             runPhase();
         }
         break;
+    }
     case 2:
         startSound_801F0E34(0x30032, 0);
-        for (s32 i = 0; i < 4; i++) {
-            if (mLayer_0x4 != getPlayerLayer_8023DE58(i) || !isPlayerActive_8023F264(i) || fn_80230188(i) || fn_8022F478(i) ||
-                fn_80236D14(i))
-            {
-                continue;
-            }
-            JGeometry::TVec3f* player = getPlayerPos_8023E724(i);
-            JGeometry::TVec2<f32> p(player->x, player->y);
-            p.x += 0.1f;
-            p.y -= 0.1f;
-            hitPlayerGroup_80238548(i, 1, &p, 1);
-            lbl_80529DEC.field_0x239 |= (u8)(1 << i);
-        }
+        hitPlayers(this);
         field_0x238++;
         if (field_0x238 >= 0xAA) {
             field_0x234 = 1;

@@ -12,6 +12,22 @@ static inline bool contains(const JGeometry::TBox2f& b, const JGeometry::TVec3f&
     return p.x >= b.i.x && p.y >= b.i.y && p.x < b.f.x && p.y < b.f.y;
 }
 
+// The destructor and pool_8053CB48 inline these loops.
+static inline void releaseEmitters(RainbowBridge_8049E610* bridge) {
+    for (int i = 0; i < 5; i++) {
+        releaseEmitter_801EE434(bridge->field_0x23c[i]);
+        bridge->field_0x23c[i] = NULL;
+    }
+}
+
+static inline void spawnEmitters(RainbowBridge_8049E610* bridge, const u16* ids) {
+    for (int i = 0; i < 5; i++) {
+        if (bridge->field_0x23c[i] == NULL) {
+            bridge->field_0x23c[i] = spawnEmitter_8013CC50(bridge->mLayer_0x4, &bridge->mPos, ids[i], 0, -1, NULL, NULL, true, 1.0f);
+        }
+    }
+}
+
 RainbowBridge_8049E610::RainbowBridge_8049E610()
     : field_0x230(0), field_0x234(-1), field_0x238(0) {
     for (int i = 0; i < 5; i++) {
@@ -22,10 +38,7 @@ RainbowBridge_8049E610::RainbowBridge_8049E610()
 // FIXME: 87.42 %, different; behaviour clean.
 // (try.py class different, but instruction count and order are identical: only the register assignment differs. The original keeps the loop index in r30, the field pointer in r29 and the NULL in r31; ours has index r29, pointer r30).
 RainbowBridge_8049E610::~RainbowBridge_8049E610() {
-    for (int i = 0; i < 5; i++) {
-        releaseEmitter_801EE434(field_0x23c[i]);
-        field_0x23c[i] = NULL;
-    }
+    releaseEmitters(this);
 }
 
 void RainbowBridge_8049E610::init() {
@@ -85,22 +98,14 @@ void RainbowBridge_8049E610::pool_8053CB48() {
         case 1:
             if (!getGameView_802D6A9C()->isScreenFlagSet_802D800C(field_0x230)) {
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x39f, 0, -1, NULL, NULL, true, 1.0f);
-                for (int i = 0; i < 5; i++) {
-                    if (field_0x23c[i] == NULL) {
-                        field_0x23c[i] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80465098[i], 0, -1, NULL, NULL, true, 1.0f);
-                    }
-                }
+                spawnEmitters(this, lbl_80465098);
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3a0, 0, -1, NULL, NULL, true, 1.0f);
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x39b, 0, -1, NULL, NULL, true, 1.0f);
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x39c, 0, -1, NULL, NULL, true, 1.0f);
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x39d, 0, -1, NULL, NULL, true, 1.0f);
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x39e, 0, -1, NULL, NULL, true, 1.0f);
             } else {
-                for (int i = 0; i < 5; i++) {
-                    if (field_0x23c[i] == NULL) {
-                        field_0x23c[i] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_804650A4[i], 0, -1, NULL, NULL, true, 1.0f);
-                    }
-                }
+                spawnEmitters(this, lbl_804650A4);
             }
             if (!getGameView_802D6A9C()->isScreenFlagSet_802D800C(field_0x230)) {
                 startSound_801F0E34(0x5004d, 0);
@@ -125,7 +130,7 @@ bool RainbowBridge_8049E610::isPlayerOn(s32 player) {
         fn_8022E088(player, i, &v);
         v -= mPos;
         v.z = 0.0f;
-        s32 angle = (s32)(JMath::atanTable_.atan2_(v.y, v.x) *
+        s16 angle = (s16)(JMath::atanTable_.atan2_(v.y, v.x) *
                           (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         f32 len = JGeometry::TUtil<f32>::sqrt(v.x * v.x + v.y * v.y);
         v.set(len * JMACosShort(angle), len * JMASinShort(angle), 0.0f);

@@ -98,8 +98,8 @@ void fn_804408F0(JGeometry::TVec3f* pos) {
     lbl_8053AED0->fn_8043E7CC(*pos);
 }
 
-// FIXME: 99.89 %, regalloc-only; behaviour clean.
 HudMgr_804B1920::HudMgr_804B1920() {
+    const ResTIMG* img;
     lbl_8053AED0 = this;
     lbl_80529DEC.field_0x24a = 0;
     field_0xdd = 0;
@@ -207,7 +207,7 @@ HudMgr_804B1920::HudMgr_804B1920() {
         field_0x40[i]->moveFromCentre_80402E08(0.0f, 100.0f);
     }
 
-    const ResTIMG* img = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "kk_rupyNum_00.bti");
+    img = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "kk_rupyNum_00.bti");
     field_0x258[0] = new J2DPicture(img);
     img = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "kk_rupyNum_01.bti");
     field_0x258[1] = new J2DPicture(img);

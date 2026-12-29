@@ -153,9 +153,9 @@ static inline bool epsilonEquals(const JGeometry::TVec2f& a, const JGeometry::TV
 inline void GameView_804A9950::clearScreenBits() {
     for (int row = 0; row < 10; row++) {
         for (int col = 0; col < 10; col++) {
-            for (int bit = 0; bit < 1024; bit += 32) {
-                getGameView_802D6A9C()->field_0x3548[row][col][bit / 32] = 0;
-                getGameView_802D6A9C()->field_0x6768[row][col][bit / 32] = 0;
+            for (int word = 0; word < 32; word++) {
+                getGameView_802D6A9C()->field_0x3548[row][col][word] = 0;
+                getGameView_802D6A9C()->field_0x6768[row][col][word] = 0;
             }
             for (int i = 0; i < 0x100; i++) {
                 getGameView_802D6A9C()->field_0x9968[row][col][i] = 0;
@@ -232,7 +232,7 @@ inline void GameView_804A9950::restartTimeLimit() {
 }
 
 // Clears the current screen's low 16 flag bits, the per-bit counters and values, and the
-// layer slots. The bit table is cleared a word per 32 bits, as in fn_802D9CD8.
+// layer slots. The bit table is cleared a word per 32 bits.
 inline void GameView_804A9950::clearScreenState() {
     getGameView_802D6A9C()->field_0x178[mScreenY_0x18][mScreenX_0x14] &= 0xFFFF0000;
     for (int i = 0; i < 0x10; i++) {
@@ -1040,8 +1040,6 @@ void GameView_804A9950::fn_802D9FBC() {
     }
 }
 
-// FIXME: 97.92 %, regalloc-only; behaviour clean.
-// Registers only, in the inlined clearScreenBits loop.
 void GameView_804A9950::fn_802D9CD8() {
     fn_802D3D48();
     clearScreenBits();

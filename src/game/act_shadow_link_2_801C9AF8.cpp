@@ -34,7 +34,7 @@ void fn_801CB4A4(s32 layer, const JGeometry::TVec3f* pos, s32 a, s32 b);
 // The contact checks of the shadow's body: a player touching the hit box (or a side box in the
 // wall states) knocks the player back and starts the matching reaction state; a player touching
 // the body box when the actor is not locked starts state 0x21.
-// FIXME(shotgun): 99.92 %, regalloc-only; behaviour drift.
+// FIXME(shotgun): 99.93 %, regalloc-only; behaviour drift.
 u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
     switch (mState) {
     case 0x0:
@@ -245,9 +245,8 @@ u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
                 }
             }
             if (result) {
-                f32 dy = mPos.y - getPlayerPos_8023E724(getField_0x338())->y;
-                f32 dx = mPos.x - getPlayerPos_8023E724(getField_0x338())->x;
-                JGeometry::TVec3f d(dx, dy, 0.0f);
+                JGeometry::TVec3f d(mPos.x - getPlayerPos_8023E724(getField_0x338())->x,
+                                    mPos.y - getPlayerPos_8023E724(getField_0x338())->y, 0.0f);
                 d.normalize();
                 mVel_0x3c.set(savedVel);
                 d.scale(16.0f);

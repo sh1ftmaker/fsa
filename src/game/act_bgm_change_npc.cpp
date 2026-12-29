@@ -56,7 +56,7 @@ inline bool BGMChangeNPC_804A9DA0::isLayerFree() {
     return free;
 }
 
-// FIXME(shotgun): 98.91 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.15 %, scheduling+regalloc; behaviour clean.
 void BGMChangeNPC_804A9DA0::update() {
     s32 i;
     JGeometry::TBox2f box(mBox);
@@ -127,8 +127,11 @@ void BGMChangeNPC_804A9DA0::update() {
                 s32 end = getActorManager_801F856C()->getActorEnd();
                 for (i = 0; i < end; i++) {
                     ActorBase_804A5770* other = getActorManager_801F856C()->getActor(i);
-                    if (other != NULL && other->mActorId == ACTOR_BGMN &&
-                        (other->mSpawnParam_0x90 & 0x7F) == (u32)field_0x234) {
+                    if (other == NULL || other->mActorId != ACTOR_BGMN) {
+                        continue;
+                    }
+                    s32 layer = other->mLayer_0x4;
+                    if ((other->mSpawnParam_0x90 & 0x7F) == (u32)field_0x234) {
                         u8 kind = (other->mSpawnParam_0x90 >> 12) & 0x1F;
                         JGeometry::TVec3f otherPos = other->mPos;
                         f32 halfW = 16.0f * (s32)(((other->mSpawnParam_0x90 >> 22) & 0x1F) + 1);
@@ -137,7 +140,7 @@ void BGMChangeNPC_804A9DA0::update() {
                         JGeometry::TBox2f otherBox(mBox);
                         offsetBox(&otherBox, otherPos.x, otherPos.y);
                         for (s32 p = 0; p < 4; p++) {
-                            if (other->mLayer_0x4 == getPlayerLayer_8023DE58(p)) {
+                            if (layer == getPlayerLayer_8023DE58(p)) {
                                 if (kind == 2) {
                                     return;
                                 }

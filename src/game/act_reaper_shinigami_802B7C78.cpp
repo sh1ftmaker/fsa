@@ -5,6 +5,7 @@
 #include "game/GameGlobals.h"
 #include "game/GameView.h"
 #include "game/Player.h"
+#include "game/Vec2Ops.h"
 #include "JSystem/JMath/JMath.h"
 
 // Read as data by fn_802B7D1C (lbl_804A8858 in the original).
@@ -46,7 +47,6 @@ static inline bool playerInGame(s32 player) {
     return (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << player)) != 0;
 }
 
-// FIXME(shotgun): 97.31 %, missing/extra; behaviour drift.
 void ReaperShinigami_804A886C::update() {
     if (gGameRoot_8053AAF8->field_0xfe == 0) {
         die_0x24();
@@ -122,10 +122,7 @@ void ReaperShinigami_804A886C::update() {
         } else {
             JGeometry::TVec3f playerPos(*getPlayerPos_8023E724(field_0x298));
             playerPos.y -= 48.0f;
-            JGeometry::TVec2f dir(playerPos.x, playerPos.y);
-            dir.x -= mPos.x;
-            dir.y -= mPos.y;
-            field_0x284 = dir;
+            field_0x284 = xy(playerPos) - xy(mPos);
             field_0x284.normalize();
             field_0x254 = field_0x284.x * field_0x268[1];
             field_0x258 = field_0x284.y * field_0x268[1];

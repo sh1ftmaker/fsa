@@ -361,8 +361,8 @@ void FourGirlsControl_804AE4B0::fn_80371A2C() {
 }
 
 // Whether p lies in box (x, y; the far edges are outside).
-static inline bool contains(const JGeometry::TVec3f* p, JGeometry::TBox2f box) {
-    return p->x >= box.i.x && p->y >= box.i.y && p->x < box.f.x && p->y < box.f.y;
+static inline bool contains(const JGeometry::TBox2f& box, const JGeometry::TVec3f& p) {
+    return p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y;
 }
 
 static inline void camRange(f32 x0, f32 y0, f32 x1, f32 y1) {
@@ -378,10 +378,11 @@ static inline void camRange(f32 x0, f32 y0, f32 x1, f32 y1) {
 }
 
 // The first state: the lanes finish sliding in; the player standing on the start tile starts it.
-// FIXME(shotgun): 99.91 %, operands; behaviour clean.
 void FourGirlsControl_804AE4B0::fn_803717CC() {
     fn_803721F4();
-    if (contains(&field_0x264[field_0x39c], JGeometry::TBox2f(2288.0f, 1712.0f, 2320.0f, 1728.0f))) {
+    JGeometry::TBox2f area;
+    area = JGeometry::TBox2f(2288.0f, 1712.0f, 2320.0f, 1728.0f);
+    if (contains(area, field_0x264[field_0x39c])) {
         for (s32 i = 0; i < 4; i++) {
             if (fn_8023ED8C(i)) {
                 fn_80230C6C(i);
@@ -463,7 +464,9 @@ void FourGirlsControl_804AE4B0::fn_8037100C() {
     fn_803703C8();
     fn_803721F4();
     fn_80370020();
-    if (contains(&field_0x264[field_0x39c], JGeometry::TBox2f(2208.0f, 1624.0f, 2288.0f, 1690.0f))) {
+    JGeometry::TBox2f area;
+    area = JGeometry::TBox2f(2208.0f, 1624.0f, 2288.0f, 1690.0f);
+    if (contains(area, field_0x264[field_0x39c])) {
         for (s32 i = 0; i < 4; i++) {
             if (!fn_802300EC(i)) {
                 return;

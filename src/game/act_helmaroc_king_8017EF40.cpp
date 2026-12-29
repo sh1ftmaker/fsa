@@ -16,20 +16,24 @@
 
 // setRotScaleMtx with a scale per axis (draw mirrors the sprite with x = -1).
 static inline void setRotScaleMtx3(Mtx m, const JGeometry::TVec3f& rot, f32 sx, f32 sy, f32 sz) {
-    f32 sinx = sin(rot.x);
-    f32 siny = sin(rot.y);
-    f32 sinz = sin(rot.z);
-    f32 cosx = cos(rot.x);
-    f32 cosy = cos(rot.y);
-    f32 cosz = cos(rot.z);
+    f32 cosz, cosy, cosx, sinz, siny, sinx;
+    sinx = sin(rot.x);
+    siny = sin(rot.y);
+    sinz = sin(rot.z);
+    cosx = cos(rot.x);
+    cosy = cos(rot.y);
+    cosz = cos(rot.z);
+    f32 cxcz = cosx * cosz;
+    f32 sxsy = sinx * siny;
+    f32 cxsz = cosx * sinz;
     m[0][0] = sx * (cosy * cosz);
     m[1][0] = sx * (cosy * sinz);
     m[2][0] = sx * -siny;
-    m[0][1] = sy * (sinx * siny * cosz - cosx * sinz);
-    m[1][1] = sy * (sinx * siny * sinz + cosx * cosz);
+    m[0][1] = sy * (sxsy * cosz - cxsz);
+    m[1][1] = sy * (sxsy * sinz + cxcz);
     m[2][1] = sy * (sinx * cosy);
-    m[0][2] = sz * (cosx * cosz * siny + sinx * sinz);
-    m[1][2] = sz * (cosx * sinz * siny - sinx * cosz);
+    m[0][2] = sz * (cxcz * siny + sinx * sinz);
+    m[1][2] = sz * (cxsz * siny - sinx * cosz);
     m[2][2] = sz * (cosx * cosy);
 }
 
@@ -1227,7 +1231,6 @@ void HelmarocKing_804A1630::update() {
 }
 
 // 0x8017EF98.
-// FIXME(shotgun): 97.94 %, scheduling+regalloc; behaviour clean.
 void HelmarocKing_804A1630::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -1235,10 +1238,7 @@ void HelmarocKing_804A1630::draw() {
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
-    if (mState == 0 || mState == 1 || mState == 0x17) {
-        return;
-    }
-    if (mSpawnParam_0x90 == 1) {
+    if (mState == 0 || mState == 1 || mState == 0x17 || mSpawnParam_0x90 == 1) {
         return;
     }
     if (mSpawnParam_0x90 == 2 || mSpawnParam_0x90 == 3) {
@@ -1301,8 +1301,8 @@ void HelmarocKing_804A1630::draw() {
         mtx[2][0] = 0.0f;
         mtx[2][1] = 0.0f;
         mtx[2][2] = scale;
-        params.mMtx = mtx;
         params.field_0x10.a = field_0x310;
+        params.mMtx = mtx;
         drawSprite_801F06F0("enemy_gc_sob.bin", 0xB1, &params, -1, 1.0f, 1.0f);
         return;
     }

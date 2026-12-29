@@ -1705,9 +1705,8 @@ void Player_804A6F38::fn_802790C0() {
 // up and returns to state 0 healed to 4 below the maximum; otherwise it slides by 0xD78 and can
 // grab a partner within the box (fn_8023B0F4) to be dragged along (0xD08). fn_8027057C then
 // handles the revive.
-// FIXME: 99.94 %, regalloc-only; behaviour clean.
-// Registers only: the serial 0x49C in r27 (r29 in the original) and the view-corner
-// offset's float temporaries (as in player_8025EB18 fn_8025FDD0).
+// FIXME: 99.95 %, regalloc-only; behaviour clean.
+// Registers only: the view-corner offset's float temporaries (as in player_8025EB18 fn_8025FDD0).
 void Player_804A6F38::fn_80277F98() {
     u16 tile = getTileCollisionCode_8022461C(&mPos, mLayer_0x3b4);
     if (gGameRoot_8053AAF8->field_0x4c != 11 && field_0xcfc == 1 && !isGrabbing_8025F448() &&
@@ -1762,6 +1761,7 @@ void Player_804A6F38::fn_80277F98() {
             }
         }
     } else {
+        s32 serial;
         if (isGrabbing_8025F448()) {
             field_0x494 = 0;
             field_0x498 = 0;
@@ -1811,7 +1811,7 @@ void Player_804A6F38::fn_80277F98() {
             }
             getActorManager_801F856C()->spawnActor_801F9484('PEFF', mLayer_0x3b4, &mPos, (mPlayerNo_0x4 & 3) | 0x38, -1, -1);
         }
-        s32 serial = field_0x49c;
+        serial = field_0x49c;
         if (serial >= 0) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (actor != NULL && isGrabbing_8025F448()) {

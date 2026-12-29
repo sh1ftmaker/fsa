@@ -1733,7 +1733,7 @@ static inline s32 markKey(u8 mask, s32 player, s32 i) {
 
 // Variant of fn_803022C4.
 // 0x8030275C
-// FIXME: 99.37 %, regalloc-only; behaviour clean.
+// FIXME: 99.52 %, regalloc-only; behaviour clean.
 void fn_8030275C(const cls_804AA858Sub11C* record, s32 player, u8 flag, bool set) {
     s32 order[4];
     for (int i = 0; i < 4; i++) {
@@ -1770,10 +1770,12 @@ void fn_8030275C(const cls_804AA858Sub11C* record, s32 player, u8 flag, bool set
     while (i28 >= 0 || i27 >= 0 || n >= 0) {
         s32 keyMark;
         if (n >= 0) {
-            if (((record->f.mMask >> order[n]) & 1) != ((record->f.mMask >> lbl_80506DD8[player]) & 1)) {
+            u8 mask = record->f.mMask;
+            s32 mark = order[n];
+            if (((mask >> mark) & 1) != ((mask >> lbl_80506DD8[player]) & 1)) {
                 keyMark = -1;
             } else {
-                keyMark = lbl_80506DA8[player][order[n]];
+                keyMark = lbl_80506DA8[player][mark];
             }
         } else {
             keyMark = 0xFF;

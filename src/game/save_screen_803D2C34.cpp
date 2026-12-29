@@ -356,14 +356,21 @@ static inline f32 paneH(PaneCtrl_804AF86C* c) {
     return c->mPane->getHeight();
 }
 
-// FIXME(shotgun): 98.22 %, scheduling+regalloc; behaviour clean.
 void SaveScreen_804B0288::fn_803D49A4() {
     f32 w0 = field_0x2c[0]->field_0x18;
     f32 wide = paneW(field_0x2c[0]);
-    field_0x2c[0]->moveFromCentre_80402E08(-(0.5f * (wide - w0)), -(0.5f * (paneH(field_0x2c[0]) - field_0x2c[0]->field_0x1c)));
-    field_0x2c[1]->moveFromCentre_80402E08(0.5f * (paneW(field_0x2c[1]) - field_0x2c[1]->field_0x18), -(0.5f * (paneH(field_0x2c[1]) - field_0x2c[1]->field_0x1c)));
-    field_0x2c[2]->moveFromCentre_80402E08(-(0.5f * (paneW(field_0x2c[2]) - field_0x2c[2]->field_0x18)), 0.5f * (paneH(field_0x2c[2]) - field_0x2c[2]->field_0x1c));
-    field_0x2c[3]->moveFromCentre_80402E08(0.5f * (paneW(field_0x2c[3]) - field_0x2c[3]->field_0x18), 0.5f * (paneH(field_0x2c[3]) - field_0x2c[3]->field_0x1c));
+    f32 x = 0.5f * (wide - w0);
+    f32 y = 0.5f * (paneH(field_0x2c[0]) - field_0x2c[0]->field_0x1c);
+    field_0x2c[0]->moveFromCentre_80402E08(-x, -y);
+    x = 0.5f * (paneW(field_0x2c[1]) - field_0x2c[1]->field_0x18);
+    y = 0.5f * (paneH(field_0x2c[1]) - field_0x2c[1]->field_0x1c);
+    field_0x2c[1]->moveFromCentre_80402E08(x, -y);
+    x = 0.5f * (paneW(field_0x2c[2]) - field_0x2c[2]->field_0x18);
+    y = 0.5f * (paneH(field_0x2c[2]) - field_0x2c[2]->field_0x1c);
+    field_0x2c[2]->moveFromCentre_80402E08(-x, y);
+    x = 0.5f * (paneW(field_0x2c[3]) - field_0x2c[3]->field_0x18);
+    y = 0.5f * (paneH(field_0x2c[3]) - field_0x2c[3]->field_0x1c);
+    field_0x2c[3]->moveFromCentre_80402E08(x, y);
     if (wide / w0 < 1.0f) {
         field_0x2c[4]->scaleKeepCentre_80402CE0((2.0f * (field_0x2c[0]->field_0x18 - paneW(field_0x2c[0])) + field_0x2c[4]->field_0x18) / field_0x2c[4]->field_0x18, field_0x2c[4]->field_0x1c);
         field_0x2c[4]->moveFromCentre_80402E08(0.0f, 0.0f);
@@ -376,12 +383,14 @@ void SaveScreen_804B0288::fn_803D49A4() {
                                    (2.0f * (field_0x2c[3]->field_0x1c - paneH(field_0x2c[3])) + field_0x2c[7]->field_0x1c) / field_0x2c[7]->field_0x1c);
         field_0x2c[7]->moveFromCentre_80402E08(0.0f, 0.0f);
     } else {
-        f32 x = 0.5f * (paneW(field_0x2c[4]) - field_0x2c[4]->field_0x18) + (paneW(field_0x2c[0]) - field_0x2c[0]->field_0x18);
+        x = 0.5f * (paneW(field_0x2c[4]) - field_0x2c[4]->field_0x18) + (paneW(field_0x2c[0]) - field_0x2c[0]->field_0x18);
         field_0x2c[4]->moveFromCentre_80402E08(-x, 0.0f);
-        field_0x2c[5]->moveFromCentre_80402E08(0.5f * (paneW(field_0x2c[5]) - field_0x2c[5]->field_0x18) + (paneW(field_0x2c[1]) - field_0x2c[1]->field_0x18), 0.0f);
-        f32 y = 0.5f * (paneH(field_0x2c[6]) - field_0x2c[6]->field_0x1c) + (paneH(field_0x2c[2]) - field_0x2c[2]->field_0x1c);
+        x = 0.5f * (paneW(field_0x2c[5]) - field_0x2c[5]->field_0x18) + (paneW(field_0x2c[1]) - field_0x2c[1]->field_0x18);
+        field_0x2c[5]->moveFromCentre_80402E08(x, 0.0f);
+        y = 0.5f * (paneH(field_0x2c[6]) - field_0x2c[6]->field_0x1c) + (paneH(field_0x2c[2]) - field_0x2c[2]->field_0x1c);
         field_0x2c[6]->moveFromCentre_80402E08(0.0f, -y);
-        field_0x2c[7]->moveFromCentre_80402E08(0.0f, 0.5f * (paneH(field_0x2c[7]) - field_0x2c[7]->field_0x1c) + (paneH(field_0x2c[3]) - field_0x2c[3]->field_0x1c));
+        y = 0.5f * (paneH(field_0x2c[7]) - field_0x2c[7]->field_0x1c) + (paneH(field_0x2c[3]) - field_0x2c[3]->field_0x1c);
+        field_0x2c[7]->moveFromCentre_80402E08(0.0f, y);
     }
 }
 
